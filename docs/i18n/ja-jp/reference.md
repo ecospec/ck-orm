@@ -1,33 +1,33 @@
 ## インストール
-<!-- src:e86aaf8a -->
+<!-- src:32b233a3 -->
 
 ```bash [bun]
-bun add ck-orm
+bun add @ecospec/ck-orm
 ```
 
 ```bash [npm]
-npm install ck-orm
+npm install @ecospec/ck-orm
 ```
 
 ```bash [pnpm]
-pnpm add ck-orm
+pnpm add @ecospec/ck-orm
 ```
 
 ```bash [yarn]
-yarn add ck-orm
+yarn add @ecospec/ck-orm
 ```
 
-ck-ormに必須の依存関係はありません。OpenTelemetryトレーシングは`ck-orm/otel`という別のエントリーポイントで提供され、`@opentelemetry/api`は、そのエントリーポイントでのみ使う省略可能なピア依存関係です。メインの`ck-orm`エントリーポイントはOpenTelemetryをインポートしません。そのため、トレーシングを使わないアプリケーション、ブラウザー向けバンドル、エッジワーカーには、OpenTelemetryがインストールもバンドルもされません。クエリをトレースするには、[OpenTelemetryプラグイン](#opentelemetry-plugin)のセットアップに従ってください。
+ck-ormに必須の依存関係はありません。OpenTelemetryトレーシングは`@ecospec/ck-orm/otel`という別のエントリーポイントで提供され、`@opentelemetry/api`は、そのエントリーポイントでのみ使う省略可能なピア依存関係です。メインの`ck-orm`エントリーポイントはOpenTelemetryをインポートしません。そのため、トレーシングを使わないアプリケーション、ブラウザー向けバンドル、エッジワーカーには、OpenTelemetryがインストールもバンドルもされません。クエリをトレースするには、[OpenTelemetryプラグイン](#opentelemetry-plugin)のセットアップに従ってください。
 
 ## クイックスタート
-<!-- src:847057c0 -->
+<!-- src:31118861 -->
 
 以下の例では、流れを追いやすくするため、1つのテーブルだけを使います。
 
 ### 1. スキーマを定義する
 
 ```ts
-import { ckTable, ckType } from "ck-orm";
+import { ckTable, ckType } from "@ecospec/ck-orm";
 
 export const probeTelemetry = ckTable(
   "probe_telemetry",
@@ -58,7 +58,7 @@ export const probeTelemetry = ckTable(
 ### 2. クライアントを作成する
 
 ```ts
-import { clickhouseClient } from "ck-orm";
+import { clickhouseClient } from "@ecospec/ck-orm";
 
 export const db = clickhouseClient({
   host: "http://127.0.0.1:8123",
@@ -75,7 +75,7 @@ export const db = clickhouseClient({
 ### 3. データをクエリする
 
 ```ts
-import { ck, fn } from "ck-orm";
+import { ck, fn } from "@ecospec/ck-orm";
 import { db } from "./db";
 import { probeTelemetry } from "./schema";
 
@@ -101,11 +101,11 @@ const rows = await query;
 
 ### 4. クエリを観測する
 
-`plugins`は、ck-ormがClickHouseに送るすべてのリクエストにフックできます。`ck-orm/otel`の`otelTracing()`は、SDKが起動していれば、各リクエストをOpenTelemetryのスパンとして記録します。セットアップは[OpenTelemetryプラグイン](#opentelemetry-plugin)、独自のフックの書き方は[プラグインを書く](#writing-plugins)を参照してください。
+`plugins`は、ck-ormがClickHouseに送るすべてのリクエストにフックできます。`@ecospec/ck-orm/otel`の`otelTracing()`は、SDKが起動していれば、各リクエストをOpenTelemetryのスパンとして記録します。セットアップは[OpenTelemetryプラグイン](#opentelemetry-plugin)、独自のフックの書き方は[プラグインを書く](#writing-plugins)を参照してください。
 
 ```ts
-import { clickhouseClient } from "ck-orm";
-import { otelTracing } from "ck-orm/otel";
+import { clickhouseClient } from "@ecospec/ck-orm";
+import { otelTracing } from "@ecospec/ck-orm/otel";
 
 export const db = clickhouseClient({
   host: "http://127.0.0.1:8123",
@@ -120,7 +120,7 @@ export const db = clickhouseClient({
 [使用例ページ](https://ck-orm.lyz.cloud/examples/)では、実行可能なクエリと、それぞれがClickHouseへ送信する正確なSQLを確認できます。各例は[`examples/`](../examples)内に個別のプロジェクトとして置かれ、それぞれにテストがあります。実際にClickHouseで実行するテストは[`e2e/`](../e2e)にあります。[`e2e/scenarios.ts`](../e2e/scenarios.ts)には、本番環境と同じ構成のシナリオスキーマも含まれます。
 
 ## メンタルモデル
-<!-- src:a6fa96d2 -->
+<!-- src:7cd2e3b0 -->
 
 `ck-orm`は、次の点を押さえて使います。
 
@@ -132,14 +132,14 @@ export const db = clickhouseClient({
 - データベース接続は`clickhouseClient(...)`で扱います。
 - ビルダーのクエリが基本の使い方で、ClickHouse固有の式には生SQLも使えます。
 - `runInSession()`はClickHouseのセッションヘルパーであり、トランザクションではありません。
-- `plugins`は、ck-ormが送るすべてのリクエストを観測します。トレーシングは任意で追加する`ck-orm/otel`プラグインで、メインのエントリーポイントには含まれません。
+- `plugins`は、ck-ormが送るすべてのリクエストを観測します。トレーシングは任意で追加する`@ecospec/ck-orm/otel`プラグインで、メインのエントリーポイントには含まれません。
 - `leftJoin()`と`asofLeftJoin()`はデフォルトでSQLと同じNULLの扱いを使います。
 - 桁数が大きい、または精度を失うおそれのある数値結果は、暗黙に変換せず、精度を保ってデコードします。
 
 `ck-orm`は、型付きのClickHouseアクセスを中心に、テーブル定義、クエリの組み立て、書き込みヘルパー、セッションヘルパー、オブザーバビリティを扱います。`createTable()`、`createMaterializedView()`、`dropTable()`は、それぞれDDL文を1つ実行します。スキーマのマイグレーション（スキーマの比較、`ALTER`、バージョン管理）は、アプリケーション側のマイグレーションツールで扱います。
 
 ## スキーマDSL
-<!-- src:5149bff0 -->
+<!-- src:6f723d59 -->
 
 ### `ckTable()`
 
@@ -148,7 +148,7 @@ export const db = clickhouseClient({
 このセクションの例では、次のimportを前提にします。
 
 ```ts
-import { ckTable, ckType, ckSql } from "ck-orm";
+import { ckTable, ckType, ckSql } from "@ecospec/ck-orm";
 ```
 
 ```ts
@@ -262,7 +262,7 @@ const ingestVersion: TelemetryInsert["ingestVersion"] = "1";
 - `InferInsertSchema<TSchema>`
 
 ```ts
-import type { InferInsertModel, InferSelectModel, InferSelectSchema } from "ck-orm";
+import type { InferInsertModel, InferSelectModel, InferSelectSchema } from "@ecospec/ck-orm";
 
 type TelemetryRow = InferSelectModel<typeof probeTelemetry>;
 type TelemetryInsert = InferInsertModel<typeof probeTelemetry>;
@@ -281,7 +281,7 @@ type TelemetryRows = InferSelectSchema<typeof telemetryTables>;
 すべてのカラムビルダーには、チェーン可能な`$type<T>()`メソッドがあります。ランタイムの動作を変えずに、カラムのTypeScript型を上書きします。デフォルトで推論される型が、扱う値の範囲に対して広すぎるときに使います。
 
 ```ts
-import { ckTable, ckType } from "ck-orm";
+import { ckTable, ckType } from "@ecospec/ck-orm";
 
 type UserId = number & { readonly __brand: "UserId" };
 
@@ -407,7 +407,7 @@ ck-ormが対象にするのは、ClickHouse 24.x以降の**新しいJSONデー�
 いちばん簡単な形は、ほかのck-ormカラムファクトリと同じです。
 
 ```ts
-import { ckTable, ckType } from "ck-orm";
+import { ckTable, ckType } from "@ecospec/ck-orm";
 
 const auditLogs = ckTable("audit_logs", {
   id: ckType.uint64(),
@@ -496,7 +496,7 @@ ckType.json("payload", { typeHints: { user_id: ckType.uint64() } })
 > `col.path(P)`の型は常に`PathValue<T, P>`です。型はジェネリックの`T`から決まり、`typeHints`からは決まりません。`typeHints`が変えるのはランタイムのデコーダーだけです。静的な型とtypeHintは手動で揃えてください（精度を保つ`uint64 → string`の方針は前述のとおりです）。両者が食い違う場合は、代わりに`castPath(P, ckType.X())`を使ってください。戻り値の型は、キャスト先カラムから決まります。
 
 ```ts
-import { gt } from "ck-orm";
+import { gt } from "@ecospec/ck-orm";
 
 const recentVip = await db
   .select({
@@ -541,7 +541,7 @@ await db.select({ a: col.path("a") }).from(validated).execute();
 パス文字列をランタイムで組み立てる場合や、`T`に宣言されていないパスを読みたい場合は、`fn.*`の名前空間を使います。
 
 ```ts
-import { fn } from "ck-orm";
+import { fn } from "@ecospec/ck-orm";
 
 const userPath = userInput as string;
 await db.select({
@@ -600,7 +600,7 @@ await db.insert(auditLogs).values({ id: "1" }); // payload filled by CH DEFAULT
 1つのクエリで同じテーブルを複数回使う必要があるときは、`ckAlias()`を使います。
 
 ```ts
-import { fn, ck, ckAlias } from "ck-orm";
+import { fn, ck, ckAlias } from "@ecospec/ck-orm";
 
 const telemetry = ckAlias(probeTelemetry, "telemetry");
 ```
@@ -737,7 +737,7 @@ ckType.qbit("embedding", ckType.float32(), { dimensions: 8 });
 挿入する行の形は、`typeof table.$inferInsert`から推論される形と同じです。ただし、ClickHouseのデフォルト値や生成式を持つカラムは、`insert(table).values(...)`を呼び出すときに省略できます。生成される`INSERT`のカラムリストには、`MATERIALIZED`カラムと`ALIAS`カラムは含まれません。これらを明示的に渡すと、受け付けられません。
 
 ## クライアント設定
-<!-- src:d9be8df3 -->
+<!-- src:9040a026 -->
 
 `clickhouseClient()`でクライアントを作成します。
 
@@ -814,7 +814,7 @@ const db = clickhouseClient({
 | `session_max_concurrent_requests` | このクライアント内で同じ`session_id`に対して同時に実行できるリクエスト数の上限（デフォルトは`1`） |
 | `compression.response` | デフォルトの`false`では、ストリーミングリクエストは`enable_http_compression = 0`を送り、行はClickHouseが生成した順に届きます。通常のリクエストはサーバーのデフォルトを維持します（ClickHouse 26.3以降では、クライアントが対応する場合にレスポンスを圧縮します）。`true`はすべてのレスポンスを圧縮します。データが少ないストリームでは、圧縮ブロックが埋まるまで届くのが遅れることがあります。 |
 | `logger` / `logLevel` | ロガー連携 |
-| `plugins` | クエリライフサイクルプラグイン（`ck-orm/otel`の`otelTracing()`など） |
+| `plugins` | クエリライフサイクルプラグイン（`@ecospec/ck-orm/otel`の`otelTracing()`など） |
 
 セッションの寿命を決める設定は、意図的にリクエスト単位にしています。`session_timeout`は単一クエリか`runInSession(...)`に渡します。`session_check`は、新しいセッションを開始するときではなく、既存の`session_id`を引き継ぐときに使ってください。
 `session_max_concurrent_requests`は異なります。同じ`session_id`を対象にした重複リクエストを絞り込む、クライアント単位のガードです。
@@ -830,7 +830,7 @@ const db = clickhouseClient({
 公式の設定キーはTypeScriptの補完に対応します。新しいClickHouseバージョンや導入環境固有の設定では、任意のキーも有効です。
 
 ```ts
-import { clickhouseClient, type ClickHouseSettings } from "ck-orm";
+import { clickhouseClient, type ClickHouseSettings } from "@ecospec/ck-orm";
 
 const labSettings: ClickHouseSettings = {
   allow_experimental_correlated_subqueries: 1,
@@ -861,7 +861,7 @@ ck-ormは、すべてのリクエストでワイヤ契約に必要な少数の�
 - 資格情報を指定しない場合、デフォルトはパスワードが空の`default`です
 
 ## クエリビルダー
-<!-- src:fc28245d -->
+<!-- src:91d1eda3 -->
 
 以下のコード例では、`db`、`probeTelemetry`、参照するヘルパーは`ck-orm`からインポート済みとします。
 
@@ -892,7 +892,7 @@ const rows = await db.select().from(probeTelemetry).limit(10);
 ### `from()`, `innerJoin()`, `leftJoin()`
 
 ```ts
-import { ckAlias, ck } from "ck-orm";
+import { ckAlias, ck } from "@ecospec/ck-orm";
 
 const telemetry = ckAlias(probeTelemetry, "telemetry");
 const matchedTelemetry = ckAlias(probeTelemetry, "matched_telemetry");
@@ -915,7 +915,7 @@ const rows = await db
 `asofJoin()`と`asofLeftJoin()`は、ClickHouseの`ASOF JOIN`と`LEFT ASOF JOIN`をレンダリングします。左側の各行に対して、一致する行をすべて結合するのではなく、値が最も近い右側の行を1つだけ結合します。条件は`ck.and(...)`で、1つ以上の等値条件と、左右のカラムの間の`ck.gt`、`ck.gte`、`ck.lt`、`ck.lte`のいずれか1つだけを組み合わせます。
 
 ```ts
-import { ck, ckTable, ckType } from "ck-orm";
+import { ck, ckTable, ckType } from "@ecospec/ck-orm";
 
 const trades = ckTable("trades", {
   tradeId: ckType.uint32("trade_id"),
@@ -989,7 +989,7 @@ const rows = await db
 `.where(...predicates)`は、可変長引数を`AND`で結合します。`undefined`の述語オブジェクトは無視されるため、複数の述語をそのまま渡したり、`ck.and(...)`や`ck.or(...)`でグループ化した述語を作ったりできます。
 
 ```ts
-import { ck } from "ck-orm";
+import { ck } from "@ecospec/ck-orm";
 
 const query = db
   .select({
@@ -1009,7 +1009,7 @@ const query = db
 `ck.and(...)`は`undefined`を無視するので、コード内で動的なフィルターを組み立てやすくなります。
 
 ```ts
-import { ck } from "ck-orm";
+import { ck } from "@ecospec/ck-orm";
 
 const query = db
   .select({
@@ -1059,7 +1059,7 @@ ck.or(
 実行時に組み立てるフィルターが大きい場合は、`Predicate[]`と可変長引数の`.where(...predicates)`を組み合わせるのがおすすめです。
 
 ```ts
-import { ck, type Predicate } from "ck-orm";
+import { ck, type Predicate } from "@ecospec/ck-orm";
 
 const predicates: Predicate[] = [];
 
@@ -1095,7 +1095,7 @@ const query = db
 リテラル文字列の検索例：
 
 ```ts
-import { ck } from "ck-orm";
+import { ck } from "@ecospec/ck-orm";
 
 const rows = await db
   .select({
@@ -1108,7 +1108,7 @@ const rows = await db
 パターン検索の応用例：
 
 ```ts
-import { ck } from "ck-orm";
+import { ck } from "@ecospec/ck-orm";
 
 const rows = await db
   .select({
@@ -1121,7 +1121,7 @@ const rows = await db
 ### `groupBy()`, `having()`, `orderBy()`, `limit()`, `offset()`
 
 ```ts
-import { ck, fn } from "ck-orm";
+import { ck, fn } from "@ecospec/ck-orm";
 
 const totalSignalStrength = fn.sum(probeTelemetry.signalStrength).as(
   "total_signal_strength",
@@ -1167,7 +1167,7 @@ const query = db.select().from(probeTelemetry).final();
 ClickHouseの`LIMIT ... BY ...`を使います。
 
 ```ts
-import { ck } from "ck-orm";
+import { ck } from "@ecospec/ck-orm";
 
 const query = db
   .select({
@@ -1336,7 +1336,7 @@ SelectBuilderのメソッド名（`from`,
 CTEには`$with()`と`with()`を使います。
 
 ```ts
-import { ck, fn } from "ck-orm";
+import { ck, fn } from "@ecospec/ck-orm";
 
 const rankedProbes = db.$with("ranked_probes").as(
   db
@@ -1366,7 +1366,7 @@ const rows = await db
 Drizzle風のカウントには`db.count(source, ...predicates)`を使います。述語の扱いは`.where(...predicates)`と同じです。複数の述語を`AND`で結合し、`undefined`の述語オブジェクトはスキップします。ただし、`ck.eq(...)`などのヘルパーに値として`undefined`を渡すと、例外を投げます。
 
 ```ts
-import { ck } from "ck-orm";
+import { ck } from "@ecospec/ck-orm";
 
 const total = await db.count(
   probeTelemetry,
@@ -1540,14 +1540,14 @@ await db.insertJsonEachRow("tmp_scope", [
 `insertJsonEachRow("table_name", rows)`にテーブル名だけを渡すと、カラム型がありません。そのため、`Date`は`Z`付きのISO 8601で送信され、ck-ormはそのリクエストに`date_time_input_format = best_effort`を設定します。スキーマを持つテーブルの行に、スキーマ外のキーがある場合も同じです。ck-ormはそのキーを変更せずに渡すため、そこに`Date`を含める場合は、呼び出しに`clickhouse_settings: { date_time_input_format: "best_effort" }`が必要です。ClickHouse 25.8では、`best_effort`パーサーが小数秒つきの1970年より前の時刻を誤って読み、`12:34:56`のような`Time`文字列を受け付けません。スキーマで型を指定したカラムなら、この2つを避けられます。
 
 ## 生SQL
-<!-- src:f47b381e -->
+<!-- src:9de9d035 -->
 
 `ck-orm`にはSQLテンプレートAPIが用意されています。すでに書きたいSQLがあり、ビルダー構文にするとかえって遠回りなときに使ってください。
 
 ### `` ckSql`...` ``
 
 ```ts
-import { ckSql, fn } from "ck-orm";
+import { ckSql, fn } from "@ecospec/ck-orm";
 
 const rows = await db.execute(ckSql`
   select
@@ -1562,7 +1562,7 @@ const rows = await db.execute(ckSql`
 ### `ckSql.join()`と`ckSql.identifier()`
 
 ```ts
-import { ckSql } from "ck-orm";
+import { ckSql } from "@ecospec/ck-orm";
 
 const fields = ckSql.join(
   [ckSql.identifier("probe_id"), ckSql.identifier("signal_strength")],
@@ -1577,7 +1577,7 @@ const rows = await db.execute(
 ### `query_params`を使う生SQL
 
 ```ts
-import { ckSql } from "ck-orm";
+import { ckSql } from "@ecospec/ck-orm";
 
 const rows = await db.execute(
   ckSql`select probe_id, signal_strength from probe_telemetry where probe_id = {probe_id:String} limit {limit:Int64}`,
@@ -1618,7 +1618,7 @@ const rows = await db.execute(
 SQLフラグメントを再利用できる`Selection`として包むには、`ck.expr()`を使います。
 
 ```ts
-import { ck, ckSql } from "ck-orm";
+import { ck, ckSql } from "@ecospec/ck-orm";
 
 const query = db.select({
   constantOne: ck.expr(ckSql`1`).as("constant_one"),
@@ -1657,7 +1657,7 @@ for await (const row of db.stream(ckSql`select 1`, {
 ### 式でのDecimal精度
 
 ```ts
-import { ckSql, ckTable, ckType, fn } from "ck-orm";
+import { ckSql, ckTable, ckType, fn } from "@ecospec/ck-orm";
 
 const measurementLog = ckTable("measurement_log", {
   value: ckType.decimal({ precision: 18, scale: 5 }),
@@ -1686,12 +1686,12 @@ db.insert(measurementLog).values({ value: new Decimal("1.23") as never }); // �
 ```
 
 ## ウィンドウ式
-<!-- src:6d0b3f76 -->
+<!-- src:41a3fe6a -->
 
 `fn.*`の関数式を、`fn.over(...)`で包みます。仕様は省略できますが、`partitionBy`にはビルダーの選択値だけ、`orderBy`には通常の`ck.asc(...)` / `ck.desc(...)`値だけを指定できます。
 
 ```ts
-import { ck, ckTable, ckType, fn } from "ck-orm";
+import { ck, ckTable, ckType, fn } from "@ecospec/ck-orm";
 
 const events = ckTable("events", {
   id: ckType.int32(),
@@ -1724,7 +1724,7 @@ const rows = await db
 `fn.rowNumber()`は、デフォルトでは`toFloat64`を経由する、精度を保たない`Selection<number>`です。正確な`Selection<string>`にするには、`fn.over(...)`の前に`.toSafe()`を呼びます。ネイティブの`UInt64`トランスポート形（`Selection<number | string>`）にするには`.toMixed()`を使います。`.toUnsafe()`は明示的なデフォルトです。ビルダーは、JavaScriptの安全な整数チェックを意図的に追加していません。ClickHouseの`toFloat64`変換では、`Number.MAX_SAFE_INTEGER`を超える値が丸められることがあるためです。`.toSafe()`は正確な10進文字列を保ち、`.toMixed()`はドライバーのネイティブな結果の形を保ちます。Decimal集約は通常の文字列デコーダーを保ち、`CAST(sum(...) OVER (...) AS Decimal(...))`としてコンパイルされます。そのため、`OVER`はキャストの外ではなく集約の中に残ります。`fn.over`は、意図的にカラム単体や生SQLフラグメントを受け付けません。また、この最初のAPI公開範囲で対応するのは`PARTITION BY`と`ORDER BY`だけです。フレーム、名前付きウィンドウ、その他のClickHouse固有句には`ckSql`を使ってください。
 
 ## 関数とテーブル関数
-<!-- src:1e16409b -->
+<!-- src:c07edda6 -->
 
 ### `fn`
 
@@ -1802,7 +1802,7 @@ const usDate = fn.replaceRegexpAll(
 `fn.tuple()`は各要素の型を保ちます。引数1つの`groupArray`形式では、そのタプル型とデコーダーも保ちます。引数を1つだけ取る`fn.arrayReverseSort()`も、配列の要素型をそのまま保ちます。
 
 ```ts
-import { ckTable, ckType, fn } from "ck-orm";
+import { ckTable, ckType, fn } from "@ecospec/ck-orm";
 
 const historyOrder = ckTable("history_order", {
   closedAt: ckType.dateTime64({ precision: 3 }),
@@ -1931,7 +1931,7 @@ const items = fn.arrayReverseSort(fn.withParams("groupArray", [21], pageRow));
 次のJSONと配列を扱う例では、架空の`probeTelemetry`スキーマに`metadata: JSON`と`tags: Array(String)`のカラムもあるものとします。
 
 ```ts
-import { ckType, ck, fn } from "ck-orm";
+import { ckType, ck, fn } from "@ecospec/ck-orm";
 
 const alertCodes = fn.jsonExtract(
   probeTelemetry.metadata,
@@ -1973,7 +1973,7 @@ const secondSampleId = fn.jsonExtract(
 高階配列関数は、ClickHouseのパラメーターの順序に従います。ラムダ式には`ckSql`を使い、外側のスキーマのフィールドを補間し、ラムダ内のローカル変数は、補間せずSQLの名前としてそのまま書いてください。ラムダが要素の形を決める`fn.arrayMap(...)`、`fn.arrayFilter(...)`、`fn.range(...)`などの関数は、デフォルトで`Selection<unknown[]>`を返します。クエリでデコード後の要素型を絞る場合は、`.mapWith(...)`をチェーンしてください。
 
 ```ts
-import { ck, ckSql, fn, type Predicate, type Selection } from "ck-orm";
+import { ck, ckSql, fn, type Predicate, type Selection } from "@ecospec/ck-orm";
 
 const buildRangePredicate = (params: {
   timeColumn: Selection<Date>;
@@ -2002,7 +2002,7 @@ const buildRangePredicate = (params: {
 `fn.arrayJoin(array)`はClickHouseの`arrayJoin`に対応し、入力の1行を配列の要素ごとに1行へ展開します。2つの配列の要素を同じ位置で対応させたい場合は、`fn.arrayZip(...)`と`fn.tupleElement(...)`を組み合わせてください。
 
 ```ts
-import { ck, fn } from "ck-orm";
+import { ck, fn } from "@ecospec/ck-orm";
 
 const sampleIds = ["900001", "900002"];
 const probeIds = ["probe_alpha", "probe_beta"];
@@ -2080,7 +2080,7 @@ const right = ck.inArray(
 配列ヘルパーは型付きの`Selection`値を返すため、プロジェクション、フィルター、GROUP BY、結合に組み込んで使えます。
 
 ```ts
-import { ck, fn } from "ck-orm";
+import { ck, fn } from "@ecospec/ck-orm";
 
 const query = db
   .select({
@@ -2101,7 +2101,7 @@ const query = db
 `fn.count()`、`fn.countIf(predicate)`、`fn.uniqExact(expression)`は`db.count(...)`に相当する集約関数で、同じ3つのモードを使えます。トップレベルのスカラーではなく、クエリの途中（`select`、`having`、GROUP BY、サブクエリ）で集計結果を使う場合に便利です。SQLラッパーとデコーダーも共通なので、モードごとの使い分けも同じです。
 
 ```ts
-import { ck, fn } from "ck-orm";
+import { ck, fn } from "@ecospec/ck-orm";
 
 const summary = db
   .select({
@@ -2135,7 +2135,7 @@ const summary = db
 ### `fn.table`
 
 ```ts
-import { fn } from "ck-orm";
+import { fn } from "@ecospec/ck-orm";
 
 const numbers = fn.table.call("numbers", 10).as("n");
 
@@ -2147,7 +2147,7 @@ const query = db
 ```
 
 ## テーブルとマテリアライズドビュー
-<!-- src:03694c38 -->
+<!-- src:2125fd7f -->
 
 `createTable()`、`createMaterializedView()`、`dropTable()`は、それぞれスキーマオブジェクトから作ったDDL文を1つ送ります。スキーマの比較、`ALTER`の実行、バージョンの記録はしません。既存テーブルのマイグレーションはマイグレーションツールに残してください。クライアントとセッションの両方で使えます。これらが作るテーブルとビューは永続で、`runInSession()`は削除しません。
 
@@ -2156,7 +2156,7 @@ const query = db
 `createTable(table, options?)`は、`ckTable(...)`の定義からレンダリングした`CREATE TABLE`文を送ります。DDLメタデータを持つカラムに続き、`ENGINE`、`PARTITION BY`、`PRIMARY KEY`、`ORDER BY`、`SAMPLE BY`、`TTL`、`SETTINGS`、`COMMENT`が続きます。
 
 ```ts
-import { ckTable, ckType } from "ck-orm";
+import { ckTable, ckType } from "@ecospec/ck-orm";
 
 const usageEvents = ckTable(
   "usage_events",
@@ -2185,7 +2185,7 @@ await db.createTable(usageEvents);
 `createMaterializedView(name, { to, as, mode? })`は、挿入を契機に既存のテーブル`to`へ書き込むマテリアライズドビューを作ります。`as`は`insert(to).fromSelect(...)`と同じ規則のselectビルダーです。`to`の必須カラムをすべて投影しなければならず、未知のキーや型の不一致はTypeScriptのエラーになります。
 
 ```ts
-import { ckTable, ckType, fn } from "ck-orm";
+import { ckTable, ckType, fn } from "@ecospec/ck-orm";
 
 const usageMinutes = ckTable(
   "usage_minutes",
@@ -2242,7 +2242,7 @@ await db.dropTable(usageMinutes, { ifExists: true, sync: true });
 - `ckAlias(...)`で作ったエイリアス付きテーブルは拒否され、`ON CLUSTER`もレンダリングされません。クラスタでは、マイグレーションツールか、`ckSql`と`command()`を使ってください。
 
 ## セッションと一時テーブル
-<!-- src:8f031227 -->
+<!-- src:76d4d39e -->
 
 ClickHouseには従来のトランザクションがありません。範囲を絞った分析や大規模な絞り込み処理では、セッションに紐づく一時テーブルが適した手段になることがよくあります。
 
@@ -2256,7 +2256,7 @@ ClickHouseには従来のトランザクションがありません。範囲を�
 ### `runInSession()`
 
 ```ts
-import { ckTable, ckType, ckSql } from "ck-orm";
+import { ckTable, ckType, ckSql } from "@ecospec/ck-orm";
 
 const tmpScope = ckTable("tmp_scope", {
   probe_id: ckType.string(),
@@ -2351,7 +2351,7 @@ await db.runInSession(async (session) => {
 - ローカルのバックプレッシャーを無効にしたく、`SESSION_IS_LOCKED`も許容できる場合にだけ、`session_max_concurrent_requests`を上げてください。
 
 ## ランタイムメソッド
-<!-- src:2eb8221a -->
+<!-- src:a5098c88 -->
 
 ビルダーだけでなく、クライアントには低レベルのランタイムメソッドもあります。
 
@@ -2460,7 +2460,7 @@ await db.runInSession(
 多くのアプリケーションでは、ビルダーを直接使うのが基本です。別のレイヤーがすでに`CompiledQuery`を生成していて、そのレイヤーと連携する場合は、`executeCompiled()`と`iteratorCompiled()`を使います。
 
 ```ts
-import { ck, type CompiledQuery } from "ck-orm";
+import { ck, type CompiledQuery } from "@ecospec/ck-orm";
 
 const oneQuery = {
   kind: "compiled-query",
@@ -2492,17 +2492,17 @@ await db.replicasStatus();
 ```
 
 ## オブザーバビリティ
-<!-- src:45091b93 -->
+<!-- src:36507038 -->
 
 `ck-orm`は、オブザーバビリティのレイヤーを2つ備えています。
 
 - 組み込みのロギング用の`logger`と`logLevel`
-- クエリライフサイクルのフック用の`plugins`。OpenTelemetryトレーシングは`ck-orm/otel`プラグインとして提供されます
+- クエリライフサイクルのフック用の`plugins`。OpenTelemetryトレーシングは`@ecospec/ck-orm/otel`プラグインとして提供されます
 
 ### ロガー
 
 ```ts
-import type { ClickHouseORMLogger } from "ck-orm";
+import type { ClickHouseORMLogger } from "@ecospec/ck-orm";
 
 const logger: ClickHouseORMLogger = {
   trace(message, fields) {
@@ -2531,7 +2531,7 @@ const db = clickhouseClient({
 
 ### OpenTelemetryプラグイン
 
-`ck-orm/otel`の`otelTracing()`は、ck-ormがClickHouseに送るリクエストごとに、クライアントスパンを1つ記録します。`ck-orm/otel`は独立したエントリーポイントで、メインの`ck-orm`エントリーポイントはOpenTelemetryをインポートしません。トレーシングを使わないアプリケーション、ブラウザー向けバンドル、エッジワーカーには、余計なコストがかかりません。`@opentelemetry/api`は省略可能なピア依存関係で、インポートするのは`ck-orm/otel`だけです。
+`@ecospec/ck-orm/otel`の`otelTracing()`は、ck-ormがClickHouseに送るリクエストごとに、クライアントスパンを1つ記録します。`@ecospec/ck-orm/otel`は独立したエントリーポイントで、メインの`ck-orm`エントリーポイントはOpenTelemetryをインポートしません。トレーシングを使わないアプリケーション、ブラウザー向けバンドル、エッジワーカーには、余計なコストがかかりません。`@opentelemetry/api`は省略可能なピア依存関係で、インポートするのは`@ecospec/ck-orm/otel`だけです。
 
 #### セットアップ
 
@@ -2575,8 +2575,8 @@ sdk.start();
 次に、クライアントにプラグインを追加します。
 
 ```ts
-import { clickhouseClient } from "ck-orm";
-import { otelTracing } from "ck-orm/otel";
+import { clickhouseClient } from "@ecospec/ck-orm";
+import { otelTracing } from "@ecospec/ck-orm/otel";
 
 const db = clickhouseClient({
   databaseUrl: "http://127.0.0.1:8123/telemetry_lab",
@@ -2634,7 +2634,7 @@ ClickHouseはこれらのスパンを`system.opentelemetry_span_log`に書き込
 プラグインは、`name`と最大3つのフックを持つオブジェクトです。
 
 ```ts
-import { clickhouseClient, type ClickHouseORMPlugin } from "ck-orm";
+import { clickhouseClient, type ClickHouseORMPlugin } from "@ecospec/ck-orm";
 
 const slowQueries = (thresholdMs: number): ClickHouseORMPlugin => ({
   name: "slow-queries",
@@ -2682,13 +2682,13 @@ const requestSource: ClickHouseORMPlugin = {
 - `ClickHouseORMQueryResultEvent`
 - `ClickHouseORMQueryErrorEvent`
 - `ClickHouseORMQueryStatistics`
-- `ClickHouseORMTracingOptions`（`ck-orm/otel`から）
+- `ClickHouseORMTracingOptions`（`@ecospec/ck-orm/otel`から）
 - `ClickHouseORMLogLevel`
 
 組み込みのイベントフィールドには`databaseName`、`serverAddress`、`serverPort`、`requestTimeoutMs`、`statementHash`、`querySummary`、`queryId`、`sessionId`が含まれます。ck-ormが生SQLから推測せずに1つのテーブルを特定できる場合は、`tableName`も含まれます。JSONレスポンスをまとめて受け取るクエリでは、サーバーが返す場合にClickHouseのレスポンス統計も含まれます。含まれる統計は`serverElapsedMs`、`readRows`、`readBytes`、`resultRows`、`rowsBeforeLimitAtLeast`です。
 
 ## エラーの扱い
-<!-- src:b4b93db0 -->
+<!-- src:83d6a8eb -->
 
 公開エラー型（型としてのみエクスポート）は次のとおりです。
 
@@ -2724,7 +2724,7 @@ const requestSource: ClickHouseORMPlugin = {
 サーバー側のログにはエラーのコンテキストをすべて使い、アプリケーションの呼び出し元へは、内容を絞った公開エラーを返してください。
 
 ```ts
-import { isClickHouseORMError, isDecodeError } from "ck-orm";
+import { isClickHouseORMError, isDecodeError } from "@ecospec/ck-orm";
 
 const toPublicQueryError = (error: unknown) => {
   if (isDecodeError(error)) {

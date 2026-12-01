@@ -3,8 +3,8 @@
  *
  * `leftJoin()` sends `join_use_nulls = 1`, so unmatched right-side columns are `NULL` in ClickHouse and `null` in the row type.
  */
-import type { ClickHouseORMClient } from "ck-orm";
-import { ck, ckTable, ckType, clickhouseClient } from "ck-orm";
+import type { ClickHouseORMClient } from "@ecospec/ck-orm";
+import { ck, ckTable, ckType, clickhouseClient } from "@ecospec/ck-orm";
 
 const probes = ckTable("probes", {
   probeId: ckType.string("probe_id"),

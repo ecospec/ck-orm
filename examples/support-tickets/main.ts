@@ -7,8 +7,14 @@
  * The email validator is a minimal Standard Schema v1 object written by hand:
  * https://standardschema.dev
  */
-import type { ClickHouseORMClient, StandardSchemaV1 } from "ck-orm";
-import { ck, ckTable, ckType, clickhouseClient, isClickHouseORMError } from "ck-orm";
+import type { ClickHouseORMClient, StandardSchemaV1 } from "@ecospec/ck-orm";
+import {
+  ck,
+  ckTable,
+  ckType,
+  clickhouseClient,
+  isClickHouseORMError,
+} from "@ecospec/ck-orm";
 
 export type TicketId = number & { readonly __brand: "TicketId" };
 

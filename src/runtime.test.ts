@@ -1238,7 +1238,7 @@ describe("ck-orm runtime", function describeClickHouseORMRuntime() {
         tracing: {},
       } as unknown as ClickHouseClientConfig),
     ).toThrow(
-      'clickhouseClient() no longer accepts tracing; remove it, or use plugins: [otelTracing()] from "ck-orm/otel" instead',
+      'clickhouseClient() no longer accepts tracing; remove it, or use plugins: [otelTracing()] from "@ecospec/ck-orm/otel" instead',
     );
     expect(() =>
       clickhouseClient({
@@ -1246,7 +1246,7 @@ describe("ck-orm runtime", function describeClickHouseORMRuntime() {
         tracing: false,
       } as unknown as ClickHouseClientConfig),
     ).toThrow(
-      'clickhouseClient() no longer accepts tracing; remove it, or use plugins: [otelTracing()] from "ck-orm/otel" instead',
+      'clickhouseClient() no longer accepts tracing; remove it, or use plugins: [otelTracing()] from "@ecospec/ck-orm/otel" instead',
     );
   });
 

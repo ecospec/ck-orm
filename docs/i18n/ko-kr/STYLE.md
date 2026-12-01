@@ -365,11 +365,11 @@
 - `clickhouseClient(...)`에 데이터베이스 연결을 설정합니다.
 - 빌더 쿼리를 기본 경로로 사용하고, ClickHouse 전용 표현식이 필요하면 원시 SQL을 사용할 수 있습니다.
 - `runInSession()`은 ClickHouse 세션 헬퍼이며 트랜잭션이 아닙니다.
-- `plugins`는 ck-orm이 보내는 모든 요청을 관찰합니다. 트레이싱은 필요할 때 켜는 `ck-orm/otel` 플러그인이며 기본 진입점에는 포함되지 않습니다.
+- `plugins`는 ck-orm이 보내는 모든 요청을 관찰합니다. 트레이싱은 필요할 때 켜는 `@ecospec/ck-orm/otel` 플러그인이며 기본 진입점에는 포함되지 않습니다.
 - `leftJoin()`은 기본적으로 SQL 방식의 NULL 처리 규칙을 사용합니다.
 - 값이 크거나 손실 위험이 큰 숫자 결과는 암묵적으로 형변환하지 않고 보수적으로 디코딩합니다.
 
-ck-orm에는 필수 종속성이 없습니다. OpenTelemetry 트레이싱은 `ck-orm/otel`이라는 별도 진입점으로 제공되며, `@opentelemetry/api`는 이 진입점에서만 사용하는 선택적 peer dependency입니다. 기본 `ck-orm` 진입점은 OpenTelemetry를 import하지 않으므로, 트레이싱을 쓰지 않는 애플리케이션, 브라우저 번들, 엣지 워커에는 OpenTelemetry가 설치되지도 번들에 포함되지도 않습니다. 쿼리를 트레이싱하려면 [OpenTelemetry 플러그인](#opentelemetry-plugin)의 설정 방법을 따르세요.
+ck-orm에는 필수 종속성이 없습니다. OpenTelemetry 트레이싱은 `@ecospec/ck-orm/otel`이라는 별도 진입점으로 제공되며, `@opentelemetry/api`는 이 진입점에서만 사용하는 선택적 peer dependency입니다. 기본 `ck-orm` 진입점은 OpenTelemetry를 import하지 않으므로, 트레이싱을 쓰지 않는 애플리케이션, 브라우저 번들, 엣지 워커에는 OpenTelemetry가 설치되지도 번들에 포함되지도 않습니다. 쿼리를 트레이싱하려면 [OpenTelemetry 플러그인](#opentelemetry-plugin)의 설정 방법을 따르세요.
 
 ### 9. 참고한 자료
 

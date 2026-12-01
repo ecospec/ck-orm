@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { clickhouseClient } from "ck-orm";
+import { clickhouseClient } from "@ecospec/ck-orm";
 import { run } from "./main";
 
 const realTest = test.skipIf(!process.env.CLICKHOUSE_EXAMPLES_URL);

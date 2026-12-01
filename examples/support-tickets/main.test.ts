@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { clickhouseClient } from "ck-orm";
+import { clickhouseClient } from "@ecospec/ck-orm";
 import type { TicketId } from "./main";
 import { run } from "./main";
 

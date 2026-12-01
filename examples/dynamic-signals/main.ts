@@ -4,8 +4,8 @@
  * Adapted from Darwinium's official model-signal Map use case:
  * https://clickhouse.com/blog/fast-feature-rich-and-mutable-clickhouse-powers-darwiniums-security-and-fraud-analytics-use-cases
  */
-import type { ClickHouseORMClient } from "ck-orm";
-import { ck, ckTable, ckType, clickhouseClient, fn } from "ck-orm";
+import type { ClickHouseORMClient } from "@ecospec/ck-orm";
+import { ck, ckTable, ckType, clickhouseClient, fn } from "@ecospec/ck-orm";
 
 const interactions = ckTable("interactions", {
   interactionId: ckType.string("interaction_id"),

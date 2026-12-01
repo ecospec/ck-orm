@@ -1,5 +1,5 @@
 import { describe, expect, it } from "bun:test";
-import type { InferInsertModel, InferInsertSchema, InferSelectModel, InferSelectSchema } from "ck-orm";
+import type { InferInsertModel, InferInsertSchema, InferSelectModel, InferSelectSchema } from "@ecospec/ck-orm";
 import { int32, string } from "./columns";
 import { ckAlias, ckTable, renderTableIdentifier } from "./schema";
 import { compileSql } from "./sql";

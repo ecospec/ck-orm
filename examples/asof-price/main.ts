@@ -4,8 +4,8 @@
  * Inspired by Coinhall's time-series analytics; synthetic data, not customer SQL.
  * Matches each trade to the latest same-symbol quote at or before its time.
  */
-import type { ClickHouseORMClient } from "ck-orm";
-import { ck, ckTable, ckType, clickhouseClient } from "ck-orm";
+import type { ClickHouseORMClient } from "@ecospec/ck-orm";
+import { ck, ckTable, ckType, clickhouseClient } from "@ecospec/ck-orm";
 
 const trades = ckTable("trades", {
   tradeId: ckType.uint32("trade_id"),

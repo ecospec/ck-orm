@@ -1,4 +1,4 @@
-import { type ClickHouseORMClient, ckSql, ckTable, ckType, clickhouseClient } from "ck-orm";
+import { type ClickHouseORMClient, ckSql, ckTable, ckType, clickhouseClient } from "@ecospec/ck-orm";
 import { format } from "sql-formatter";
 import * as asofPrice from "../../examples/asof-price/main";
 import * as blueskyEvents from "../../examples/bluesky-events/main";
@@ -123,7 +123,9 @@ const layout = (statement: string) => {
 // imports ck-orm from its own folder, so the client must come from that same copy.
 const sqlOf = async (id: string, run: Run) => {
   const folder = new URL(`../../examples/${id}/`, import.meta.url).pathname;
-  const { clickhouseClient } = (await import(Bun.resolveSync("ck-orm", folder))) as typeof import("ck-orm");
+  const { clickhouseClient } = (await import(
+    Bun.resolveSync("@ecospec/ck-orm", folder)
+  )) as typeof import("@ecospec/ck-orm");
   const requests: Request_[] = [];
   const fetch = async (request: Request) => {
     requests.push(await requestOf(request));

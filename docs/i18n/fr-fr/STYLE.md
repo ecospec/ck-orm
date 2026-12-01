@@ -220,7 +220,7 @@ la forme française reste fournie.
 | context manager | gestionnaire de contexte | no | unverified — attesté seulement dans le [glossaire Python](https://docs.python.org/fr/3/glossary.html), pas dans la documentation OpenTelemetry | Forme française de base ; `context manager` ne reste en anglais que dans un identifiant. |
 | Collector; collector | Collector OpenTelemetry; collecteur | no | attested — [OpenTelemetry, Collector](https://opentelemetry.io/fr/docs/collector/) | « Collector OpenTelemetry » est le nom du produit et reste tel quel ; le nom commun générique est `collecteur` (Datadog, Google). |
 | set up (noun / verb) | mise en place / mettre en place | no | attested — [OpenTelemetry, traces](https://opentelemetry.io/fr/docs/concepts/signals/traces/), [OpenTelemetry, Collector](https://opentelemetry.io/fr/docs/collector/) | « mise en place du traçage » et « Mettre en place un Collector ». |
-| entry point | point d'entrée | no | attested — [Microsoft, point d'entrée C#](https://learn.microsoft.com/fr-fr/dotnet/csharp/fundamentals/program-structure/main-command-line) | `un point d'entrée` ; le nom de sous-chemin comme `ck-orm/otel` reste littéral. |
+| entry point | point d'entrée | no | attested — [Microsoft, point d'entrée C#](https://learn.microsoft.com/fr-fr/dotnet/csharp/fundamentals/program-structure/main-command-line) | `un point d'entrée` ; le nom de sous-chemin comme `@ecospec/ck-orm/otel` reste littéral. |
 | opt-in | à activer explicitement | no | attested — Datadog, page d'ingestion OTLP | N'utilisez pas `facultatif`, qui veut dire « optional » et non « à activer ». |
 | environment variable | variable d'environnement | no | attested — Microsoft et Google | Le nom de la variable reste littéral. |
 | SDK | SDK | yes | attested — [OpenTelemetry, traces](https://opentelemetry.io/fr/docs/concepts/signals/traces/) | Acronyme laissé tel quel, masculin : `un SDK`. |
@@ -284,13 +284,13 @@ Gardez ces limites en tête quand vous utilisez `ck-orm` :
 - la connexion à la base de données passe par `clickhouseClient(...)`
 - les requêtes construites sont le choix par défaut ; le SQL brut reste disponible pour les expressions propres à ClickHouse
 - `runInSession()` est une fonction utilitaire de session ClickHouse, pas une transaction
-- `plugins` observent chaque requête envoyée par ck-orm ; le traçage est le plugin `ck-orm/otel`, à activer explicitement et séparé du point d'entrée principal
+- `plugins` observent chaque requête envoyée par ck-orm ; le traçage est le plugin `@ecospec/ck-orm/otel`, à activer explicitement et séparé du point d'entrée principal
 - `leftJoin()` et `asofLeftJoin()` utilisent par défaut la sémantique SQL des valeurs nulles
 - les résultats numériques volumineux ou à risque sont décodés avec prudence, sans conversion silencieuse
 
 **Installation**
 
-ck-orm n'a aucune dépendance obligatoire. Le traçage OpenTelemetry est un point d'entrée distinct, `ck-orm/otel`, et `@opentelemetry/api` est une dépendance entre pairs facultative que lui seul utilise. Le point d'entrée principal `ck-orm` n'importe jamais OpenTelemetry : une application, un bundle pour navigateur ou un worker edge qui ne trace pas n'installe ni n'embarque rien de tout cela. Pour tracer vos requêtes, suivez la mise en place décrite dans [Plugin OpenTelemetry](#opentelemetry-plugin).
+ck-orm n'a aucune dépendance obligatoire. Le traçage OpenTelemetry est un point d'entrée distinct, `@ecospec/ck-orm/otel`, et `@opentelemetry/api` est une dépendance entre pairs facultative que lui seul utilise. Le point d'entrée principal `ck-orm` n'importe jamais OpenTelemetry : une application, un bundle pour navigateur ou un worker edge qui ne trace pas n'installe ni n'embarque rien de tout cela. Pour tracer vos requêtes, suivez la mise en place décrite dans [Plugin OpenTelemetry](#opentelemetry-plugin).
 
 ### 9. Sources consulted
 

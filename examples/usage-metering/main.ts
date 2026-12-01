@@ -5,8 +5,8 @@
  * Inspired by https://openmeter.io/blog/how-openmeter-uses-clickhouse-for-usage-metering
  * These fixtures and SQL are a minimal demonstration, not OpenMeter's implementation.
  */
-import type { ClickHouseORMClient } from "ck-orm";
-import { ck, ckTable, ckType, clickhouseClient, fn } from "ck-orm";
+import type { ClickHouseORMClient } from "@ecospec/ck-orm";
+import { ck, ckTable, ckType, clickhouseClient, fn } from "@ecospec/ck-orm";
 
 const events = ckTable(
   "ck_orm_example_usage_events",

@@ -19,7 +19,7 @@ UI 字串維持短而可掃讀：導覽項用名詞（例如「範例」「語�
 | 英文原句 | 不自然 | 建議 |
 |---|---|---|
 | Use `ck-orm` with these boundaries in mind: | 使用 `ck-orm` 時，請牢記以下邊界： | 使用 `ck-orm` 時，記得把下面這些界線分清楚： |
-| The main `ck-orm` entry never imports OpenTelemetry, so an application, browser bundle or edge worker that does not trace installs and bundles none of it. | `ck-orm` 的主要進入點絕不會匯入 OpenTelemetry，因此未使用追蹤功能的應用程式、瀏覽器打包檔案或邊緣 worker，將不會安裝亦不會打包其任何內容。 | `ck-orm` 的主進入點從不匯入 OpenTelemetry，所以不追蹤的應用程式、瀏覽器打包產物或邊緣 worker 既不用安裝 OpenTelemetry，也不會把它打包進去。 |
+| The main `@ecospec/ck-orm` entry never imports OpenTelemetry, so an application, browser bundle or edge worker that does not trace installs and bundles none of it. | `ck-orm` 的主要進入點絕不會匯入 OpenTelemetry，因此未使用追蹤功能的應用程式、瀏覽器打包檔案或邊緣 worker，將不會安裝亦不會打包其任何內容。 | `ck-orm` 的主進入點從不匯入 OpenTelemetry，所以不追蹤的應用程式、瀏覽器打包產物或邊緣 worker 既不用安裝 OpenTelemetry，也不會把它打包進去。 |
 | That means: | 這意味著： | 也就是說： |
 | `ck-orm` is designed to make unsafe SQL construction difficult by default. | `ck-orm` 的設計旨在預設使不安全 SQL 建構變得困難。 | `ck-orm` 預設讓你很難組出不安全的 SQL。 |
 
@@ -159,13 +159,13 @@ UI 字串維持短而可掃讀：導覽項用名詞（例如「範例」「語�
 - `clickhouseClient(...)` 負責資料庫連線
 - 建構器查詢是預設方式；遇到 ClickHouse 專用運算式時，也可以使用原始 SQL
 - `runInSession()` 是 ClickHouse 的工作階段輔助工具，不是交易
-- `plugins` 可觀察 ck-orm 送出的每個請求；追蹤是需要自行加入的 `ck-orm/otel` 外掛程式，不在主進入點裡
+- `plugins` 可觀察 ck-orm 送出的每個請求；追蹤是需要自行加入的 `@ecospec/ck-orm/otel` 外掛程式，不在主進入點裡
 - `leftJoin()` 和 `asofLeftJoin()` 預設採用 SQL 風格的 NULL 語意
 - 數值很大或風險較高的結果會採保守方式解碼，不會默默強制轉型
 
 #### 安裝
 
-ck-orm 沒有必要的依賴。OpenTelemetry 追蹤是獨立的進入點 `ck-orm/otel`，`@opentelemetry/api` 是選用的 peer dependency，只有這個進入點會用到。`ck-orm` 的主進入點從不匯入 OpenTelemetry，所以不追蹤的應用程式、瀏覽器打包產物或邊緣 worker 既不用安裝 OpenTelemetry，也不會把它打包進去。要追蹤查詢，請依照 [OpenTelemetry 外掛程式](#opentelemetry-plugin)的設定步驟操作。
+ck-orm 沒有必要的依賴。OpenTelemetry 追蹤是獨立的進入點 `@ecospec/ck-orm/otel`，`@opentelemetry/api` 是選用的 peer dependency，只有這個進入點會用到。`ck-orm` 的主進入點從不匯入 OpenTelemetry，所以不追蹤的應用程式、瀏覽器打包產物或邊緣 worker 既不用安裝 OpenTelemetry，也不會把它打包進去。要追蹤查詢，請依照 [OpenTelemetry 外掛程式](#opentelemetry-plugin)的設定步驟操作。
 
 ### 9. Sources consulted
 

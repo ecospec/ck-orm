@@ -1,11 +1,11 @@
 import { expect, test } from "bun:test";
+import { clickhouseClient } from "@ecospec/ck-orm";
+import { otelTracing } from "@ecospec/ck-orm/otel";
 import {
   InMemorySpanExporter,
   NodeTracerProvider,
   SimpleSpanProcessor,
 } from "@opentelemetry/sdk-trace-node";
-import { clickhouseClient } from "ck-orm";
-import { otelTracing } from "ck-orm/otel";
 import { run } from "./main";
 
 const databaseUrl = process.env.CLICKHOUSE_EXAMPLES_URL ?? "";

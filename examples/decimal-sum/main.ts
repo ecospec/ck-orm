@@ -3,8 +3,8 @@
  *
  * `fn.sum` over a `Decimal(20, 5)` column is cast to `Decimal(38, 5)` and decoded as a string, so totals never pass through a float.
  */
-import type { ClickHouseORMClient } from "ck-orm";
-import { ck, ckTable, ckType, clickhouseClient, fn } from "ck-orm";
+import type { ClickHouseORMClient } from "@ecospec/ck-orm";
+import { ck, ckTable, ckType, clickhouseClient, fn } from "@ecospec/ck-orm";
 
 const probes = ckTable("probes", {
   probeId: ckType.string("probe_id"),

@@ -6,8 +6,8 @@
  * quantilesExact is deterministic for these small fixtures and retains all samples;
  * it is a demonstration choice, not a recommendation for production memory usage.
  */
-import type { ClickHouseORMClient } from "ck-orm";
-import { ck, ckTable, ckType, clickhouseClient, fn } from "ck-orm";
+import type { ClickHouseORMClient } from "@ecospec/ck-orm";
+import { ck, ckTable, ckType, clickhouseClient, fn } from "@ecospec/ck-orm";
 
 const requests = ckTable(
   "ck_orm_example_latency_requests",

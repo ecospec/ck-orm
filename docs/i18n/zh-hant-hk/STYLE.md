@@ -220,11 +220,11 @@
 - 數據庫連線放在 `clickhouseClient(...)` 上。
 - 建構器查詢是預設路徑；遇到 ClickHouse 專用運算式時，可使用原始 SQL。
 - `runInSession()` 是 ClickHouse 的工作階段輔助工具，不是交易。
-- `plugins` 會觀察 ck-orm 送出的每個請求；追蹤是需要自行啟用的 `ck-orm/otel` 插件，不包含在主進入點內
+- `plugins` 會觀察 ck-orm 送出的每個請求；追蹤是需要自行啟用的 `@ecospec/ck-orm/otel` 插件，不包含在主進入點內
 - `leftJoin()` 預設使用 SQL 風格的 NULL 語義。
 - 數值較大或風險較高的結果會以保守方式解碼，而不是靜默強制轉換。
 
-ck-orm 沒有必要的依賴項。OpenTelemetry 追蹤放在獨立的進入點 `ck-orm/otel`，`@opentelemetry/api` 是只供它使用的可選 peer dependency。主進入點 `ck-orm` 絕不會匯入 OpenTelemetry，所以不做追蹤的應用程式、瀏覽器打包檔案和邊緣 worker 不會安裝，也不會打包 OpenTelemetry 的任何內容。要追蹤查詢，請按 [OpenTelemetry 插件](#opentelemetry-plugin) 的設定步驟操作。
+ck-orm 沒有必要的依賴項。OpenTelemetry 追蹤放在獨立的進入點 `@ecospec/ck-orm/otel`，`@opentelemetry/api` 是只供它使用的可選 peer dependency。主進入點 `ck-orm` 絕不會匯入 OpenTelemetry，所以不做追蹤的應用程式、瀏覽器打包檔案和邊緣 worker 不會安裝，也不會打包 OpenTelemetry 的任何內容。要追蹤查詢，請按 [OpenTelemetry 插件](#opentelemetry-plugin) 的設定步驟操作。
 
 ### 9. 參考來源與證據邊界
 

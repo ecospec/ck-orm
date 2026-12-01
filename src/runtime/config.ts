@@ -780,7 +780,7 @@ const DEPRECATED_CLIENT_CONFIG_KEYS: Record<string, { readonly label?: string; r
   session_timeout: { hint: "pass it to a single request or runInSession() instead" },
   session_check: { hint: "pass it to a single request or runInSession() instead" },
   instrumentation: { hint: "use plugins instead" },
-  tracing: { hint: 'remove it, or use plugins: [otelTracing()] from "ck-orm/otel" instead' },
+  tracing: { hint: 'remove it, or use plugins: [otelTracing()] from "@ecospec/ck-orm/otel" instead' },
 };
 
 export const normalizeClientConfig = (config: ClickHouseFetchConfigOptions): NormalizedClientConfig => {

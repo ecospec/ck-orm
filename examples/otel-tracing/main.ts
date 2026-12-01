@@ -1,19 +1,20 @@
 /**
  * OpenTelemetry tracing
  *
- * `otelTracing()` from `ck-orm/otel` records one span per request. ck-orm only creates
+ * `otelTracing()` from `@ecospec/ck-orm/otel` records one span per request. ck-orm only creates
  * the spans: the application starts an OpenTelemetry SDK once, at startup, and the SDK
  * decides where the spans go.
  */
+
+import type { ClickHouseORMClient } from "@ecospec/ck-orm";
+import { ckTable, ckType, clickhouseClient, fn } from "@ecospec/ck-orm";
+import { otelTracing } from "@ecospec/ck-orm/otel";
 import { trace } from "@opentelemetry/api";
 import {
   InMemorySpanExporter,
   NodeTracerProvider,
   SimpleSpanProcessor,
 } from "@opentelemetry/sdk-trace-node";
-import type { ClickHouseORMClient } from "ck-orm";
-import { ckTable, ckType, clickhouseClient, fn } from "ck-orm";
-import { otelTracing } from "ck-orm/otel";
 
 const readings = ckTable("readings", {
   probeId: ckType.string("probe_id"),

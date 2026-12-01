@@ -6,8 +6,8 @@
  * https://langfuse.com/self-hosting/upgrade/upgrade-guides/upgrade-v2-to-v3
  * The data below is synthetic.
  */
-import type { ClickHouseORMClient } from "ck-orm";
-import { ck, ckTable, ckType, clickhouseClient } from "ck-orm";
+import type { ClickHouseORMClient } from "@ecospec/ck-orm";
+import { ck, ckTable, ckType, clickhouseClient } from "@ecospec/ck-orm";
 
 const traces = ckTable("traces", {
   projectId: ckType.string("project_id"),

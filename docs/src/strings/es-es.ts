@@ -127,7 +127,7 @@ export default {
       "otel-tracing": {
         title: "Trazado con OpenTelemetry",
         summary:
-          "otelTracing() de ck-orm/otel registra un span por cada solicitud. El ejemplo inicia un SDK de OpenTelemetry con un exportador en memoria y después imprime los spans, anidados bajo un span que crea el propio ejemplo.",
+          "otelTracing() de @ecospec/ck-orm/otel registra un span por cada solicitud. El ejemplo inicia un SDK de OpenTelemetry con un exportador en memoria y después imprime los spans, anidados bajo un span que crea el propio ejemplo.",
         notes: "Usa tablas temporales de sesión.",
       },
     },

@@ -1,33 +1,33 @@
 ## Installation de ck-orm
-<!-- src:e86aaf8a -->
+<!-- src:32b233a3 -->
 
 ```bash [bun]
-bun add ck-orm
+bun add @ecospec/ck-orm
 ```
 
 ```bash [npm]
-npm install ck-orm
+npm install @ecospec/ck-orm
 ```
 
 ```bash [pnpm]
-pnpm add ck-orm
+pnpm add @ecospec/ck-orm
 ```
 
 ```bash [yarn]
-yarn add ck-orm
+yarn add @ecospec/ck-orm
 ```
 
-ck-orm n'a aucune dépendance obligatoire. Le traçage OpenTelemetry est un point d'entrée distinct, `ck-orm/otel`, et `@opentelemetry/api` est une dépendance entre pairs facultative que lui seul utilise. Le point d'entrée principal `ck-orm` n'importe jamais OpenTelemetry : une application, un bundle pour navigateur ou un worker edge qui ne trace pas n'installe ni n'embarque rien de tout cela. Pour tracer vos requêtes, suivez la mise en place décrite dans [Plugin OpenTelemetry](#opentelemetry-plugin).
+ck-orm n'a aucune dépendance obligatoire. Le traçage OpenTelemetry est un point d'entrée distinct, `@ecospec/ck-orm/otel`, et `@opentelemetry/api` est une dépendance entre pairs facultative que lui seul utilise. Le point d'entrée principal `ck-orm` n'importe jamais OpenTelemetry : une application, un bundle pour navigateur ou un worker edge qui ne trace pas n'installe ni n'embarque rien de tout cela. Pour tracer vos requêtes, suivez la mise en place décrite dans [Plugin OpenTelemetry](#opentelemetry-plugin).
 
 ## Prise en main
-<!-- src:847057c0 -->
+<!-- src:31118861 -->
 
 Les exemples ci-dessous utilisent une seule table pour que le déroulé principal reste facile à suivre.
 
 ### 1. Définir un schéma
 
 ```ts
-import { ckTable, ckType } from "ck-orm";
+import { ckTable, ckType } from "@ecospec/ck-orm";
 
 export const probeTelemetry = ckTable(
   "probe_telemetry",
@@ -58,7 +58,7 @@ export const probeTelemetry = ckTable(
 ### 2. Créer un client
 
 ```ts
-import { clickhouseClient } from "ck-orm";
+import { clickhouseClient } from "@ecospec/ck-orm";
 
 export const db = clickhouseClient({
   host: "http://127.0.0.1:8123",
@@ -75,7 +75,7 @@ export const db = clickhouseClient({
 ### 3. Interroger les données
 
 ```ts
-import { ck, fn } from "ck-orm";
+import { ck, fn } from "@ecospec/ck-orm";
 import { db } from "./db";
 import { probeTelemetry } from "./schema";
 
@@ -101,11 +101,11 @@ Sur une colonne `Decimal`, `fn.sum` convertit automatiquement le résultat en `D
 
 ### 4. Observer les requêtes
 
-Les `plugins` se branchent sur chaque requête que ck-orm envoie à ClickHouse. `otelTracing()`, fourni par `ck-orm/otel`, transforme chaque requête en span OpenTelemetry dès qu'un SDK est démarré ; la mise en place est décrite dans [Plugin OpenTelemetry](#opentelemetry-plugin), et [Écrire des plugins](#writing-plugins) explique comment écrire vos propres hooks.
+Les `plugins` se branchent sur chaque requête que ck-orm envoie à ClickHouse. `otelTracing()`, fourni par `@ecospec/ck-orm/otel`, transforme chaque requête en span OpenTelemetry dès qu'un SDK est démarré ; la mise en place est décrite dans [Plugin OpenTelemetry](#opentelemetry-plugin), et [Écrire des plugins](#writing-plugins) explique comment écrire vos propres hooks.
 
 ```ts
-import { clickhouseClient } from "ck-orm";
-import { otelTracing } from "ck-orm/otel";
+import { clickhouseClient } from "@ecospec/ck-orm";
+import { otelTracing } from "@ecospec/ck-orm/otel";
 
 export const db = clickhouseClient({
   host: "http://127.0.0.1:8123",
@@ -120,7 +120,7 @@ export const db = clickhouseClient({
 La [page d'exemples](https://ck-orm.lyz.cloud/examples/) présente des requêtes exécutables avec le SQL exact qu'elles envoient à ClickHouse. Chaque exemple est un projet dans [`examples/`](../examples), avec son propre test. Les tests ClickHouse exécutables sont dans [`e2e/`](../e2e), qui contient notamment des schémas de scénarios proches de la production dans [`e2e/scenarios.ts`](../e2e/scenarios.ts).
 
 ## Modèle mental
-<!-- src:a6fa96d2 -->
+<!-- src:7cd2e3b0 -->
 
 Gardez ces limites en tête quand vous utilisez `ck-orm` :
 
@@ -132,14 +132,14 @@ Gardez ces limites en tête quand vous utilisez `ck-orm` :
 - la connexion à la base de données passe par `clickhouseClient(...)`
 - les requêtes construites sont le choix par défaut ; le SQL brut reste disponible pour les expressions propres à ClickHouse
 - `runInSession()` est une fonction utilitaire de session ClickHouse, pas une transaction
-- `plugins` observent chaque requête envoyée par ck-orm ; le traçage est le plugin `ck-orm/otel`, à activer explicitement et séparé du point d'entrée principal
+- `plugins` observent chaque requête envoyée par ck-orm ; le traçage est le plugin `@ecospec/ck-orm/otel`, à activer explicitement et séparé du point d'entrée principal
 - `leftJoin()` et `asofLeftJoin()` utilisent par défaut la sémantique SQL des valeurs nulles
 - les résultats numériques volumineux ou à risque sont décodés avec prudence, sans conversion silencieuse
 
 `ck-orm` se concentre sur l'accès typé à ClickHouse : définitions de tables, composition de requêtes, fonctions utilitaires d'écriture et de session ainsi que l'observabilité. `createTable()`, `createMaterializedView()` et `dropTable()` exécutent chacun une instruction DDL ; les migrations de schéma (comparaison des schémas, `ALTER`, gestion des versions) restent dans l'outil de migration utilisé par l'application.
 
 ## DSL de schéma
-<!-- src:5149bff0 -->
+<!-- src:6f723d59 -->
 
 ### `ckTable()`
 
@@ -148,7 +148,7 @@ Utilisez `ckTable(name, columns, options?)` pour définir une table.
 Les exemples de cette section supposent l'import suivant :
 
 ```ts
-import { ckTable, ckType, ckSql } from "ck-orm";
+import { ckTable, ckType, ckSql } from "@ecospec/ck-orm";
 ```
 
 ```ts
@@ -262,7 +262,7 @@ Pour les fonctions utilitaires génériques, utilisez :
 - `InferInsertSchema<TSchema>`
 
 ```ts
-import type { InferInsertModel, InferSelectModel, InferSelectSchema } from "ck-orm";
+import type { InferInsertModel, InferSelectModel, InferSelectSchema } from "@ecospec/ck-orm";
 
 type TelemetryRow = InferSelectModel<typeof probeTelemetry>;
 type TelemetryInsert = InferInsertModel<typeof probeTelemetry>;
@@ -281,7 +281,7 @@ Les objets de schéma utilisés avec `InferSelectSchema` et `InferInsertSchema` 
 Chaque constructeur de colonne expose une méthode chaînable `$type<T>()` qui remplace le type TypeScript de la colonne sans changer son comportement à l'exécution. Utilisez-la quand le type inféré par défaut est trop large pour votre domaine :
 
 ```ts
-import { ckTable, ckType } from "ck-orm";
+import { ckTable, ckType } from "@ecospec/ck-orm";
 
 type UserId = number & { readonly __brand: "UserId" };
 
@@ -421,7 +421,7 @@ La forme la plus simple reprend le modèle de toutes les autres fabriques de
 colonnes de ck-orm :
 
 ```ts
-import { ckTable, ckType } from "ck-orm";
+import { ckTable, ckType } from "@ecospec/ck-orm";
 
 const auditLogs = ckTable("audit_logs", {
   id: ckType.uint64(),
@@ -528,7 +528,7 @@ la syntaxe d'accès aux chemins de ClickHouse :
 > la colonne de conversion.
 
 ```ts
-import { gt } from "ck-orm";
+import { gt } from "@ecospec/ck-orm";
 
 const recentVip = await db
   .select({
@@ -584,7 +584,7 @@ Si vous construisez le chemin sous forme de chaîne de caractères à l'exécuti
 l'espace de noms `fn.*` :
 
 ```ts
-import { fn } from "ck-orm";
+import { fn } from "@ecospec/ck-orm";
 
 const userPath = userInput as string;
 await db.select({
@@ -662,7 +662,7 @@ await db.insert(auditLogs).values({ id: "1" }); // payload filled by CH DEFAULT
 Utilisez `ckAlias()` quand la même table doit apparaître plusieurs fois dans une requête.
 
 ```ts
-import { fn, ck, ckAlias } from "ck-orm";
+import { fn, ck, ckAlias } from "@ecospec/ck-orm";
 
 const telemetry = ckAlias(probeTelemetry, "telemetry");
 ```
@@ -799,7 +799,7 @@ Structures de schéma courantes et valeurs correspondantes en TypeScript :
 Les lignes à insérer utilisent la même structure inférée que `typeof table.$inferInsert`, mais vous pouvez omettre les colonnes qui ont une valeur par défaut ClickHouse ou une expression générée lorsque vous appelez `insert(table).values(...)`. Les colonnes `MATERIALIZED` et `ALIAS` n'apparaissent jamais dans la liste de colonnes `INSERT` générée ; si vous les transmettez malgré tout, l'opération est rejetée.
 
 ## Configuration du client
-<!-- src:d9be8df3 -->
+<!-- src:9040a026 -->
 
 Créez un client avec `clickhouseClient()` :
 
@@ -876,7 +876,7 @@ Utilisez ces champs pour configurer les comportements avancés à l'exécution�
 | `session_max_concurrent_requests` | Nombre maximal de requêtes simultanées autorisées pour une même `session_id` dans ce client (`1` par défaut) |
 | `compression.response` | Avec la valeur par défaut `false`, les requêtes en diffusion continue envoient `enable_http_compression = 0` pour que les lignes arrivent au fil de leur production par ClickHouse. Les requêtes qui ne diffusent pas en continu conservent la valeur par défaut du serveur (ClickHouse 26.3+ compresse une réponse quand le client l'accepte). Avec `true`, toutes les réponses sont compressées, ce qui peut retenir un flux peu dense jusqu'à ce qu'un bloc de compression soit rempli |
 | `logger` / `logLevel` | Intégration du logger |
-| `plugins` | Plugins du cycle de vie des requêtes, comme `otelTracing()` de `ck-orm/otel` |
+| `plugins` | Plugins du cycle de vie des requêtes, comme `otelTracing()` de `@ecospec/ck-orm/otel` |
 
 Les paramètres qui contrôlent la durée de vie des sessions sont volontairement limités à la requête. Transmettez `session_timeout` à une seule requête ou à `runInSession(...)`. Utilisez `session_check` lorsque vous poursuivez une `session_id` existante, et non pour démarrer une toute nouvelle session.
 `session_max_concurrent_requests` est différent : c'est un garde-fou au niveau du client qui limite les requêtes simultanées ciblant la même `session_id`.
@@ -892,7 +892,7 @@ Conservez les champs de transport HTTP comme `query`, `database`, `session_id`, 
 TypeScript propose l'autocomplétion pour les clés officielles, tandis que les clés arbitraires restent valides pour les versions plus récentes de ClickHouse ou les paramètres propres à votre déploiement :
 
 ```ts
-import { clickhouseClient, type ClickHouseSettings } from "ck-orm";
+import { clickhouseClient, type ClickHouseSettings } from "@ecospec/ck-orm";
 
 const labSettings: ClickHouseSettings = {
   allow_experimental_correlated_subqueries: 1,
@@ -923,7 +923,7 @@ ck-orm impose à chaque requête un petit ensemble de paramètres du contrat d'�
 - si aucun identifiant n'est fourni, la valeur par défaut est `default` avec un mot de passe vide
 
 ## Constructeur de requêtes
-<!-- src:fc28245d -->
+<!-- src:91d1eda3 -->
 
 Les exemples ci-dessous supposent que `db`, `probeTelemetry` et les fonctions utilitaires citées sont importés depuis `ck-orm`.
 
@@ -954,7 +954,7 @@ Avec des jointures, la sélection implicite regroupe les champs par source et re
 ### `from()`, `innerJoin()`, `leftJoin()`
 
 ```ts
-import { ckAlias, ck } from "ck-orm";
+import { ckAlias, ck } from "@ecospec/ck-orm";
 
 const telemetry = ckAlias(probeTelemetry, "telemetry");
 const matchedTelemetry = ckAlias(probeTelemetry, "matched_telemetry");
@@ -977,7 +977,7 @@ const rows = await db
 `asofJoin()` et `asofLeftJoin()` produisent `ASOF JOIN` et `LEFT ASOF JOIN` de ClickHouse. Pour chaque ligne de gauche, ils joignent la seule ligne de droite dont la valeur est la plus proche, au lieu de toutes les lignes correspondantes. La condition combine, avec `ck.and(...)`, une ou plusieurs conditions d'égalité et exactement un `ck.gt`, `ck.gte`, `ck.lt` ou `ck.lte` entre une colonne de gauche et une colonne de droite :
 
 ```ts
-import { ck, ckTable, ckType } from "ck-orm";
+import { ck, ckTable, ckType } from "@ecospec/ck-orm";
 
 const trades = ckTable("trades", {
   tradeId: ckType.uint32("trade_id"),
@@ -1051,7 +1051,7 @@ Fonctions utilitaires publiques pour les conditions :
 `.where(...predicates)` prend un nombre variable de prédicats et les combine avec `AND`. Il ignore les prédicats qui valent `undefined`. Vous pouvez donc transmettre plusieurs prédicats directement ou les regrouper avec `ck.and(...)` et `ck.or(...)`.
 
 ```ts
-import { ck } from "ck-orm";
+import { ck } from "@ecospec/ck-orm";
 
 const query = db
   .select({
@@ -1071,7 +1071,7 @@ Une liste de valeurs est envoyée dans un seul paramètre de requête `Array(T)`
 `ck.and(...)` ignore `undefined`, ce qui facilite la construction de filtres dynamiques directement dans la requête :
 
 ```ts
-import { ck } from "ck-orm";
+import { ck } from "@ecospec/ck-orm";
 
 const query = db
   .select({
@@ -1121,7 +1121,7 @@ ck.or(
 Pour les filtres plus volumineux construits à l'exécution, préférez `Predicate[]` et la forme variadique `.where(...predicates)` :
 
 ```ts
-import { ck, type Predicate } from "ck-orm";
+import { ck, type Predicate } from "@ecospec/ck-orm";
 
 const predicates: Predicate[] = [];
 
@@ -1157,7 +1157,7 @@ N'utilisez `ck.like(...)` / `ck.ilike(...)` que si vous avez besoin de la séman
 Exemple de recherche de texte littéral :
 
 ```ts
-import { ck } from "ck-orm";
+import { ck } from "@ecospec/ck-orm";
 
 const rows = await db
   .select({
@@ -1170,7 +1170,7 @@ const rows = await db
 Exemple de motif avancé :
 
 ```ts
-import { ck } from "ck-orm";
+import { ck } from "@ecospec/ck-orm";
 
 const rows = await db
   .select({
@@ -1183,7 +1183,7 @@ const rows = await db
 ### `groupBy()`, `having()`, `orderBy()`, `limit()`, `offset()`
 
 ```ts
-import { ck, fn } from "ck-orm";
+import { ck, fn } from "@ecospec/ck-orm";
 
 const totalSignalStrength = fn.sum(probeTelemetry.signalStrength).as(
   "total_signal_strength",
@@ -1229,7 +1229,7 @@ Pour une lecture simple d'une table sans alias, `ck-orm` émet `FROM table FINAL
 Utilisez `LIMIT ... BY ...` de ClickHouse :
 
 ```ts
-import { ck } from "ck-orm";
+import { ck } from "@ecospec/ck-orm";
 
 const query = db
   .select({
@@ -1390,7 +1390,7 @@ Les clés de sélection qui portent le même nom qu'une méthode de SelectBuilde
 Utilisez `$with()` et `with()` pour les CTE :
 
 ```ts
-import { ck, fn } from "ck-orm";
+import { ck, fn } from "@ecospec/ck-orm";
 
 const rankedProbes = db.$with("ranked_probes").as(
   db
@@ -1420,7 +1420,7 @@ const rows = await db
 Utilisez `db.count(source, ...predicates)` comme fonction utilitaire de comptage, à la manière de Drizzle. Elle applique les mêmes règles aux prédicats que `.where(...predicates)` : plusieurs prédicats sont combinés avec `AND` et les objets de prédicat `undefined` sont ignorés. Une valeur `undefined` passée à une fonction utilitaire comme `ck.eq(...)` lève toujours une erreur.
 
 ```ts
-import { ck } from "ck-orm";
+import { ck } from "@ecospec/ck-orm";
 
 const total = await db.count(
   probeTelemetry,
@@ -1594,14 +1594,14 @@ Avec un schéma de table, `insertJsonEachRow()` envoie un `Date` JavaScript dans
 Quand vous passez seulement un nom de table, `insertJsonEachRow("table_name", rows)` ne connaît pas les types de colonnes : un `Date` est envoyé au format ISO 8601 avec `Z`, et ck-orm définit `date_time_input_format = best_effort` pour cette requête. La même règle s'applique aux clés d'une ligne issue d'une table avec schéma mais absentes de ce schéma : ck-orm les transmet telles quelles. Si l'une de ces valeurs est un `Date`, ajoutez donc `clickhouse_settings: { date_time_input_format: "best_effort" }` à l'appel. Sur ClickHouse 25.8, l'analyseur `best_effort` interprète mal les instants antérieurs à 1970 qui contiennent des fractions de seconde et rejette les chaînes `Time` comme `12:34:56` ; les colonnes typées par schéma évitent ces deux problèmes.
 
 ## SQL brut
-<!-- src:f47b381e -->
+<!-- src:9de9d035 -->
 
 `ck-orm` propose sa propre API de modèles SQL. Utilisez-la quand la syntaxe du constructeur vous ferait faire un détour par rapport au SQL à écrire.
 
 ### `` ckSql`...` ``
 
 ```ts
-import { ckSql, fn } from "ck-orm";
+import { ckSql, fn } from "@ecospec/ck-orm";
 
 const rows = await db.execute(ckSql`
   select
@@ -1616,7 +1616,7 @@ const rows = await db.execute(ckSql`
 ### `ckSql.join()` et `ckSql.identifier()`
 
 ```ts
-import { ckSql } from "ck-orm";
+import { ckSql } from "@ecospec/ck-orm";
 
 const fields = ckSql.join(
   [ckSql.identifier("probe_id"), ckSql.identifier("signal_strength")],
@@ -1631,7 +1631,7 @@ const rows = await db.execute(
 ### SQL brut avec `query_params`
 
 ```ts
-import { ckSql } from "ck-orm";
+import { ckSql } from "@ecospec/ck-orm";
 
 const rows = await db.execute(
   ckSql`select probe_id, signal_strength from probe_telemetry where probe_id = {probe_id:String} limit {limit:Int64}`,
@@ -1672,7 +1672,7 @@ const rows = await db.execute(
 Utilisez `ck.expr()` pour encapsuler un fragment SQL dans une `Selection` réutilisable :
 
 ```ts
-import { ck, ckSql } from "ck-orm";
+import { ck, ckSql } from "@ecospec/ck-orm";
 
 const query = db.select({
   constantOne: ck.expr(ckSql`1`).as("constant_one"),
@@ -1711,7 +1711,7 @@ for await (const row of db.stream(ckSql`select 1`, {
 ### Précision de Decimal dans les expressions
 
 ```ts
-import { ckSql, ckTable, ckType, fn } from "ck-orm";
+import { ckSql, ckTable, ckType, fn } from "@ecospec/ck-orm";
 
 const measurementLog = ckTable("measurement_log", {
   value: ckType.decimal({ precision: 18, scale: 5 }),
@@ -1740,12 +1740,12 @@ db.insert(measurementLog).values({ value: new Decimal("1.23") as never }); // �
 ```
 
 ## Expressions de fenêtre
-<!-- src:6d0b3f76 -->
+<!-- src:41a3fe6a -->
 
 Encapsulez une expression de fonction `fn.*` avec `fn.over(...)`. La spécification facultative n'accepte que des sélections du constructeur pour `partitionBy` et les valeurs normales `ck.asc(...)` / `ck.desc(...)` pour `orderBy` :
 
 ```ts
-import { ck, ckTable, ckType, fn } from "ck-orm";
+import { ck, ckTable, ckType, fn } from "@ecospec/ck-orm";
 
 const events = ckTable("events", {
   id: ckType.int32(),
@@ -1778,7 +1778,7 @@ const rows = await db
 Par défaut, `fn.rowNumber()` renvoie un `Selection<number>` non sûr via `toFloat64`. Appelez `.toSafe()` avant `fn.over(...)` pour obtenir un `Selection<string>` exact, ou `.toMixed()` pour conserver la forme de transport native `UInt64` (`Selection<number | string>`) ; `.toUnsafe()` correspond explicitement au comportement par défaut. Le constructeur n'effectue volontairement aucune vérification des entiers sûrs de JavaScript : la conversion `toFloat64` de ClickHouse peut arrondir les valeurs supérieures à `Number.MAX_SAFE_INTEGER` ; `.toSafe()` conserve une chaîne décimale exacte et `.toMixed()` préserve la forme native du résultat renvoyée par le pilote. Les agrégats Decimal conservent leur décodeur habituel des chaînes et sont compilés comme `CAST(sum(...) OVER (...) AS Decimal(...))` : `OVER` reste ainsi dans l'agrégat plutôt qu'après la conversion. `fn.over` n'accepte volontairement ni une colonne seule ni un fragment SQL brut ; cette première surface d'API ne couvre que `PARTITION BY` et `ORDER BY`. Utilisez `ckSql` pour les cadres de fenêtre, les fenêtres nommées ou les autres clauses propres à ClickHouse.
 
 ## Fonctions et fonctions de table
-<!-- src:1e16409b -->
+<!-- src:c07edda6 -->
 
 ### `fn`
 
@@ -1889,7 +1889,7 @@ seule valeur conserve ce type de tuple et son décodeur, tandis que l'appel
 unaire de `fn.arrayReverseSort()` conserve le même type d'élément du tableau :
 
 ```ts
-import { ckTable, ckType, fn } from "ck-orm";
+import { ckTable, ckType, fn } from "@ecospec/ck-orm";
 
 const historyOrder = ckTable("history_order", {
   closedAt: ckType.dateTime64({ precision: 3 }),
@@ -2022,7 +2022,7 @@ Les noms qui ne sont disponibles que comme alias restent accessibles via
 Les extraits JSON et de tableaux ci-dessous supposent que le schéma fictif `probeTelemetry` contient aussi les colonnes `metadata: JSON` et `tags: Array(String)`.
 
 ```ts
-import { ckType, ck, fn } from "ck-orm";
+import { ckType, ck, fn } from "@ecospec/ck-orm";
 
 const alertCodes = fn.jsonExtract(
   probeTelemetry.metadata,
@@ -2064,7 +2064,7 @@ const secondSampleId = fn.jsonExtract(
 Les fonctions de tableau d'ordre supérieur suivent l'ordre des paramètres de ClickHouse. Utilisez `ckSql` pour la lambda, interpolez les champs du schéma externe et laissez les variables locales de la lambda comme de simples noms SQL. Les fonctions où la lambda détermine la structure de l'élément, comme `fn.arrayMap(...)`, `fn.arrayFilter(...)` et `fn.range(...)`, renvoient par défaut `Selection<unknown[]>` ; enchaînez `.mapWith(...)` si vous avez besoin d'un type d'élément décodé plus précis.
 
 ```ts
-import { ck, ckSql, fn, type Predicate, type Selection } from "ck-orm";
+import { ck, ckSql, fn, type Predicate, type Selection } from "@ecospec/ck-orm";
 
 const buildRangePredicate = (params: {
   timeColumn: Selection<Date>;
@@ -2093,7 +2093,7 @@ Dans cette lambda, `${params.timeColumn}` et `params.scopeTable.startTsList` son
 `fn.arrayJoin(array)` correspond à `arrayJoin` de ClickHouse et produit une ligne par élément du tableau pour chaque ligne d'entrée. Associez-la à `fn.arrayZip(...)` et `fn.tupleElement(...)` quand deux tableaux doivent rester alignés par position :
 
 ```ts
-import { ck, fn } from "ck-orm";
+import { ck, fn } from "@ecospec/ck-orm";
 
 const sampleIds = ["900001", "900002"];
 const probeIds = ["probe_alpha", "probe_beta"];
@@ -2171,7 +2171,7 @@ const right = ck.inArray(
 Les fonctions utilitaires de tableau renvoient des valeurs `Selection` typées : vous pouvez donc les utiliser dans les projections, les filtres, les regroupements et les jointures :
 
 ```ts
-import { ck, fn } from "ck-orm";
+import { ck, fn } from "@ecospec/ck-orm";
 
 const query = db
   .select({
@@ -2192,7 +2192,7 @@ const query = db
 `fn.count()`, `fn.countIf(predicate)` et `fn.uniqExact(expression)` sont les variantes agrégées de `db.count(...)` et proposent les mêmes trois modes. Utilisez-les quand vous avez besoin d'un comptage au milieu d'une requête (dans `select`, `having`, les regroupements ou les sous-requêtes), plutôt que pour produire un scalaire de premier niveau. Elles partagent les mêmes encapsulations SQL et les mêmes décodeurs : chaque mode offre donc les mêmes compromis :
 
 ```ts
-import { ck, fn } from "ck-orm";
+import { ck, fn } from "@ecospec/ck-orm";
 
 const summary = db
   .select({
@@ -2226,7 +2226,7 @@ Les autres agrégats s'écartent volontairement de cette API à trois modes : 
 ### `fn.table`
 
 ```ts
-import { fn } from "ck-orm";
+import { fn } from "@ecospec/ck-orm";
 
 const numbers = fn.table.call("numbers", 10).as("n");
 
@@ -2238,7 +2238,7 @@ const query = db
 ```
 
 ## Tables et vues matérialisées
-<!-- src:03694c38 -->
+<!-- src:2125fd7f -->
 
 `createTable()`, `createMaterializedView()` et `dropTable()` envoient chacun une instruction DDL construite à partir d'objets de schéma. Ils ne comparent pas les schémas, n'exécutent pas `ALTER` et n'enregistrent pas de versions ; gardez les migrations des tables existantes dans votre outil de migration. Ils sont disponibles sur le client et sur une session. Les tables et vues qu'ils créent sont persistantes, et `runInSession()` ne les supprime pas.
 
@@ -2247,7 +2247,7 @@ const query = db
 `createTable(table, options?)` envoie l'instruction `CREATE TABLE` produite à partir d'une définition `ckTable(...)` : les colonnes avec leurs métadonnées DDL, puis `ENGINE`, `PARTITION BY`, `PRIMARY KEY`, `ORDER BY`, `SAMPLE BY`, `TTL`, `SETTINGS` et `COMMENT`.
 
 ```ts
-import { ckTable, ckType } from "ck-orm";
+import { ckTable, ckType } from "@ecospec/ck-orm";
 
 const usageEvents = ckTable(
   "usage_events",
@@ -2276,7 +2276,7 @@ await db.createTable(usageEvents);
 `createMaterializedView(name, { to, as, mode? })` crée une vue matérialisée déclenchée par les insertions et qui écrit dans la table existante `to`. `as` est un constructeur de sélection soumis aux mêmes règles que `insert(to).fromSelect(...)` : il doit projeter chaque colonne obligatoire de `to`, et les clés inconnues ou les incompatibilités de type sont des erreurs TypeScript.
 
 ```ts
-import { ckTable, ckType, fn } from "ck-orm";
+import { ckTable, ckType, fn } from "@ecospec/ck-orm";
 
 const usageMinutes = ckTable(
   "usage_minutes",
@@ -2333,7 +2333,7 @@ await db.dropTable(usageMinutes, { ifExists: true, sync: true });
 - une table alias issue de `ckAlias(...)` est rejetée, et `ON CLUSTER` n'est pas produit ; sur un cluster, utilisez votre outil de migration ou `ckSql` avec `command()`
 
 ## Sessions et tables temporaires
-<!-- src:8f031227 -->
+<!-- src:76d4d39e -->
 
 ClickHouse ne propose pas de transactions traditionnelles. Pour les analyses ciblées et les traitements qui appliquent de gros filtres, les tables temporaires liées à une session sont souvent le bon outil.
 
@@ -2347,7 +2347,7 @@ Dans une fonction de rappel de session, utilisez ces méthodes de `ck-orm` :
 ### `runInSession()`
 
 ```ts
-import { ckTable, ckType, ckSql } from "ck-orm";
+import { ckTable, ckType, ckSql } from "@ecospec/ck-orm";
 
 const tmpScope = ckTable("tmp_scope", {
   probe_id: ckType.string(),
@@ -2442,7 +2442,7 @@ Utilisation recommandée :
 - n'augmentez `session_max_concurrent_requests` que si vous voulez explicitement désactiver la sérialisation locale et pouvez accepter `SESSION_IS_LOCKED`
 
 ## Méthodes d'exécution
-<!-- src:2eb8221a -->
+<!-- src:a5098c88 -->
 
 En plus du constructeur, le client expose des méthodes d'exécution de bas niveau.
 
@@ -2551,7 +2551,7 @@ await db.runInSession(
 La plupart des applications ont intérêt à utiliser directement le constructeur. Utilisez `executeCompiled()` et `iteratorCompiled()` lorsque vous intégrez une autre couche qui produit déjà un `CompiledQuery`.
 
 ```ts
-import { ck, type CompiledQuery } from "ck-orm";
+import { ck, type CompiledQuery } from "@ecospec/ck-orm";
 
 const oneQuery = {
   kind: "compiled-query",
@@ -2583,17 +2583,17 @@ await db.replicasStatus();
 ```
 
 ## Observabilité
-<!-- src:45091b93 -->
+<!-- src:36507038 -->
 
 `ck-orm` propose deux couches d'observabilité :
 
 - `logger` et `logLevel` pour la journalisation intégrée
-- `plugins` pour les hooks du cycle de vie des requêtes ; le traçage OpenTelemetry est fourni par le plugin `ck-orm/otel`
+- `plugins` pour les hooks du cycle de vie des requêtes ; le traçage OpenTelemetry est fourni par le plugin `@ecospec/ck-orm/otel`
 
 ### Logger
 
 ```ts
-import type { ClickHouseORMLogger } from "ck-orm";
+import type { ClickHouseORMLogger } from "@ecospec/ck-orm";
 
 const logger: ClickHouseORMLogger = {
   trace(message, fields) {
@@ -2622,7 +2622,7 @@ const db = clickhouseClient({
 
 ### Plugin OpenTelemetry
 
-`otelTracing()`, fourni par `ck-orm/otel`, enregistre un span client pour chaque requête que ck-orm envoie à ClickHouse. Il a son propre point d'entrée : le point d'entrée principal `ck-orm` n'importe jamais OpenTelemetry, donc les applications, les bundles pour navigateur et les workers edge qui ne tracent pas ne supportent aucun surcoût. `@opentelemetry/api` est une dépendance entre pairs facultative que seul `ck-orm/otel` importe.
+`otelTracing()`, fourni par `@ecospec/ck-orm/otel`, enregistre un span client pour chaque requête que ck-orm envoie à ClickHouse. Il a son propre point d'entrée : le point d'entrée principal `ck-orm` n'importe jamais OpenTelemetry, donc les applications, les bundles pour navigateur et les workers edge qui ne tracent pas ne supportent aucun surcoût. `@opentelemetry/api` est une dépendance entre pairs facultative que seul `@ecospec/ck-orm/otel` importe.
 
 #### Mise en place
 
@@ -2666,8 +2666,8 @@ L'exportateur envoie les spans à `http://localhost:4318/v1/traces`, sauf si vou
 Ajoutez ensuite le plugin au client :
 
 ```ts
-import { clickhouseClient } from "ck-orm";
-import { otelTracing } from "ck-orm/otel";
+import { clickhouseClient } from "@ecospec/ck-orm";
+import { otelTracing } from "@ecospec/ck-orm/otel";
 
 const db = clickhouseClient({
   databaseUrl: "http://127.0.0.1:8123/telemetry_lab",
@@ -2725,7 +2725,7 @@ Dans les navigateurs, `traceparent` fait échouer la requête préliminaire CORS
 Un plugin est un objet avec un `name` et jusqu'à trois hooks :
 
 ```ts
-import { clickhouseClient, type ClickHouseORMPlugin } from "ck-orm";
+import { clickhouseClient, type ClickHouseORMPlugin } from "@ecospec/ck-orm";
 
 const slowQueries = (thresholdMs: number): ClickHouseORMPlugin => ({
   name: "slow-queries",
@@ -2773,13 +2773,13 @@ Types d'observabilité publics :
 - `ClickHouseORMQueryResultEvent`
 - `ClickHouseORMQueryErrorEvent`
 - `ClickHouseORMQueryStatistics`
-- `ClickHouseORMTracingOptions` (de `ck-orm/otel`)
+- `ClickHouseORMTracingOptions` (de `@ecospec/ck-orm/otel`)
 - `ClickHouseORMLogLevel`
 
 Les champs d'événement disponibles par défaut incluent `databaseName`, `serverAddress`, `serverPort`, `requestTimeoutMs`, `statementHash`, `querySummary`, `queryId`, `sessionId` et `tableName` quand ck-orm peut identifier une seule table sans deviner à partir du SQL brut. Les requêtes JSON qui récupèrent tous les résultats d'un coup ajoutent aussi les statistiques de réponse ClickHouse lorsque le serveur les renvoie : `serverElapsedMs`, `readRows`, `readBytes`, `resultRows` et `rowsBeforeLimitAtLeast`.
 
 ## Modèle d'erreur
-<!-- src:b4b93db0 -->
+<!-- src:83d6a8eb -->
 
 Types d'erreur publics (exports de types uniquement) :
 
@@ -2815,7 +2815,7 @@ Valeurs publiques actuelles de `kind` :
 Journalisez le contexte complet de l'erreur côté serveur, puis renvoyez aux appelants de l'application une erreur publique concise :
 
 ```ts
-import { isClickHouseORMError, isDecodeError } from "ck-orm";
+import { isClickHouseORMError, isDecodeError } from "@ecospec/ck-orm";
 
 const toPublicQueryError = (error: unknown) => {
   if (isDecodeError(error)) {

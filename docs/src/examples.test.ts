@@ -186,6 +186,7 @@ describe("example instructions", () => {
       examples,
       highlight,
     });
+    expect(html.includes('href="https://www.npmjs.com/package/@ecospec/ck-orm"')).toBe(true);
     const external = (html.match(/<a [^>]*>/g) ?? []).filter((tag) => /href="https?:\/\//.test(tag));
     expect(external.length).toBeGreaterThanOrEqual(4);
     for (const tag of external) {

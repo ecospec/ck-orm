@@ -1,33 +1,33 @@
 ## 安装
-<!-- src:e86aaf8a -->
+<!-- src:32b233a3 -->
 
 ```bash [bun]
-bun add ck-orm
+bun add @ecospec/ck-orm
 ```
 
 ```bash [npm]
-npm install ck-orm
+npm install @ecospec/ck-orm
 ```
 
 ```bash [pnpm]
-pnpm add ck-orm
+pnpm add @ecospec/ck-orm
 ```
 
 ```bash [yarn]
-yarn add ck-orm
+yarn add @ecospec/ck-orm
 ```
 
-ck-orm 没有必需依赖。OpenTelemetry 追踪是单独的入口 `ck-orm/otel`，`@opentelemetry/api` 是可选的对等依赖项，只有这个入口会用到它。`ck-orm` 主入口从不导入 OpenTelemetry，所以不做追踪的应用、浏览器端的打包产物和边缘 worker 既不用安装它，也不会把它打包进去。要追踪查询，请按[OpenTelemetry 插件](#opentelemetry-plugin)里的步骤设置。
+ck-orm 没有必需依赖。OpenTelemetry 追踪是单独的入口 `@ecospec/ck-orm/otel`，`@opentelemetry/api` 是可选的对等依赖项，只有这个入口会用到它。`ck-orm` 主入口从不导入 OpenTelemetry，所以不做追踪的应用、浏览器端的打包产物和边缘 worker 既不用安装它，也不会把它打包进去。要追踪查询，请按[OpenTelemetry 插件](#opentelemetry-plugin)里的步骤设置。
 
 ## 快速上手
-<!-- src:847057c0 -->
+<!-- src:31118861 -->
 
 下面的示例只用一张表，方便看清主流程。
 
 ### 1. 定义模式
 
 ```ts
-import { ckTable, ckType } from "ck-orm";
+import { ckTable, ckType } from "@ecospec/ck-orm";
 
 export const probeTelemetry = ckTable(
   "probe_telemetry",
@@ -58,7 +58,7 @@ export const probeTelemetry = ckTable(
 ### 2. 创建客户端
 
 ```ts
-import { clickhouseClient } from "ck-orm";
+import { clickhouseClient } from "@ecospec/ck-orm";
 
 export const db = clickhouseClient({
   host: "http://127.0.0.1:8123",
@@ -75,7 +75,7 @@ export const db = clickhouseClient({
 ### 3. 查询数据
 
 ```ts
-import { ck, fn } from "ck-orm";
+import { ck, fn } from "@ecospec/ck-orm";
 import { db } from "./db";
 import { probeTelemetry } from "./schema";
 
@@ -101,11 +101,11 @@ const rows = await query;
 
 ### 4. 观测查询
 
-`plugins` 可以挂到 ck-orm 发给 ClickHouse 的每个请求上。SDK 运行起来之后，`ck-orm/otel` 的 `otelTracing()` 会把每个请求变成一个 OpenTelemetry span；设置步骤见[OpenTelemetry 插件](#opentelemetry-plugin)，自己写钩子见[编写插件](#writing-plugins)。
+`plugins` 可以挂到 ck-orm 发给 ClickHouse 的每个请求上。SDK 运行起来之后，`@ecospec/ck-orm/otel` 的 `otelTracing()` 会把每个请求变成一个 OpenTelemetry span；设置步骤见[OpenTelemetry 插件](#opentelemetry-plugin)，自己写钩子见[编写插件](#writing-plugins)。
 
 ```ts
-import { clickhouseClient } from "ck-orm";
-import { otelTracing } from "ck-orm/otel";
+import { clickhouseClient } from "@ecospec/ck-orm";
+import { otelTracing } from "@ecospec/ck-orm/otel";
 
 export const db = clickhouseClient({
   host: "http://127.0.0.1:8123",
@@ -120,7 +120,7 @@ export const db = clickhouseClient({
 [示例页面](https://ck-orm.lyz.cloud/examples/)展示可运行的查询，并列出每条查询发给 ClickHouse 的确切 SQL。每个示例都是 [`examples/`](../examples) 里的独立项目，各自带测试。可运行的 ClickHouse 测试都在 [`e2e/`](../e2e) 里，其中 [`e2e/scenarios.ts`](../e2e/scenarios.ts) 还包含贴近生产环境的场景模式。
 
 ## 心智模型
-<!-- src:a6fa96d2 -->
+<!-- src:7cd2e3b0 -->
 
 用 `ck-orm` 时，先记住这些边界：
 
@@ -132,14 +132,14 @@ export const db = clickhouseClient({
 - 数据库连接挂在 `clickhouseClient(...)` 上。
 - 默认走查询构建器；需要 ClickHouse 专用表达式时，再用原始 SQL。
 - `runInSession()` 是 ClickHouse 的会话辅助函数，不是事务。
-- `plugins` 观察 ck-orm 发出的每个请求；追踪是按需启用的 `ck-orm/otel` 插件，不在主入口里。
+- `plugins` 观察 ck-orm 发出的每个请求；追踪是按需启用的 `@ecospec/ck-orm/otel` 插件，不在主入口里。
 - `leftJoin()` 和 `asofLeftJoin()` 默认使用 SQL 风格的 NULL 语义。
 - 大数或高风险数值结果要谨慎解码，不要静默强制转换。
 
 `ck-orm` 专注于带类型的 ClickHouse 访问：表定义、查询组合、写入辅助函数、会话辅助函数和可观测性。`createTable()`、`createMaterializedView()` 和 `dropTable()` 各自运行一条 DDL 语句；模式迁移（比较模式、`ALTER`、版本管理）仍交给应用使用的迁移工具处理。
 
 ## 模式 DSL
-<!-- src:5149bff0 -->
+<!-- src:6f723d59 -->
 
 ### `ckTable()`
 
@@ -148,7 +148,7 @@ export const db = clickhouseClient({
 下面的示例都使用这段导入：
 
 ```ts
-import { ckTable, ckType, ckSql } from "ck-orm";
+import { ckTable, ckType, ckSql } from "@ecospec/ck-orm";
 ```
 
 ```ts
@@ -262,7 +262,7 @@ const ingestVersion: TelemetryInsert["ingestVersion"] = "1";
 - `InferInsertSchema<TSchema>`
 
 ```ts
-import type { InferInsertModel, InferSelectModel, InferSelectSchema } from "ck-orm";
+import type { InferInsertModel, InferSelectModel, InferSelectSchema } from "@ecospec/ck-orm";
 
 type TelemetryRow = InferSelectModel<typeof probeTelemetry>;
 type TelemetryInsert = InferInsertModel<typeof probeTelemetry>;
@@ -281,7 +281,7 @@ type TelemetryRows = InferSelectSchema<typeof telemetryTables>;
 每个列构建器都提供可链式调用的 `$type<T>()` 方法。它只改列的 TypeScript 类型，不改变任何运行时行为。默认推断出的类型在你的业务里太宽泛时，就用它收紧：
 
 ```ts
-import { ckTable, ckType } from "ck-orm";
+import { ckTable, ckType } from "@ecospec/ck-orm";
 
 type UserId = number & { readonly __brand: "UserId" };
 
@@ -408,7 +408,7 @@ ck-orm 面向 ClickHouse 24.x+ 的 **新版 JSON 数据类型**
 最简单的写法和其他 ck-orm 列工厂一样：
 
 ```ts
-import { ckTable, ckType } from "ck-orm";
+import { ckTable, ckType } from "@ecospec/ck-orm";
 
 const auditLogs = ckTable("audit_logs", {
   id: ckType.uint64(),
@@ -497,7 +497,7 @@ ckType.json("payload", { typeHints: { user_id: ckType.uint64() } })
 > `col.path(P)` 的静态类型始终是 `PathValue<T, P>`；它的类型根据泛型 `T` 推导，不是从 `typeHints` 来的。`typeHints` 只改变运行时解码器；静态类型与 typeHint 必须手动保持同步（上文说明了 `uint64 → string` 的无损策略）。两者不一致时，改用 `castPath(P, ckType.X())`；它的返回类型来自转换列。
 
 ```ts
-import { gt } from "ck-orm";
+import { gt } from "@ecospec/ck-orm";
 
 const recentVip = await db
   .select({
@@ -542,7 +542,7 @@ await db.select({ a: col.path("a") }).from(validated).execute();
 如果路径字符串要到运行时才拼出来（或者要读取 `T` 中未声明的路径），就用 `fn.*` 命名空间：
 
 ```ts
-import { fn } from "ck-orm";
+import { fn } from "@ecospec/ck-orm";
 
 const userPath = userInput as string;
 await db.select({
@@ -601,7 +601,7 @@ await db.insert(auditLogs).values({ id: "1" }); // payload filled by CH DEFAULT
 当同一个表需要在查询中出现多次时，就使用 `ckAlias()`。
 
 ```ts
-import { fn, ck, ckAlias } from "ck-orm";
+import { fn, ck, ckAlias } from "@ecospec/ck-orm";
 
 const telemetry = ckAlias(probeTelemetry, "telemetry");
 ```
@@ -738,7 +738,7 @@ ckType.qbit("embedding", ckType.float32(), { dimensions: 8 });
 插入行的推断结构和 `typeof table.$inferInsert` 一致；调用 `insert(table).values(...)` 时，可以省略带 ClickHouse 默认值或生成表达式的列。生成的 `INSERT` 列列表永远不会包含 `MATERIALIZED` 和 `ALIAS` 列；显式传入这些列会被拒绝。
 
 ## 客户端配置
-<!-- src:d9be8df3 -->
+<!-- src:9040a026 -->
 
 用 `clickhouseClient()` 创建客户端：
 
@@ -815,7 +815,7 @@ const db = clickhouseClient({
 | `session_max_concurrent_requests` | 此客户端内每个 `session_id` 允许同时在途的最大请求数（默认 `1`） |
 | `compression.response` | 默认值为 `false` 时，流式请求会发送 `enable_http_compression = 0`，让行在 ClickHouse 生成后立即到达。非流式请求沿用服务器默认值（ClickHouse 26.3+ 会在客户端接受压缩时压缩响应）。设为 `true` 会压缩所有响应；稀疏流可能要等压缩块填满后才有数据返回 |
 | `logger` / `logLevel` | 日志记录器集成 |
-| `plugins` | 查询生命周期插件，例如来自 `ck-orm/otel` 的 `otelTracing()` |
+| `plugins` | 查询生命周期插件，例如来自 `@ecospec/ck-orm/otel` 的 `otelTracing()` |
 
 这些会话生命周期控制项特意设计为请求级别。把 `session_timeout` 传给单个查询或 `runInSession(...)`。继续使用现有 `session_id` 时才用 `session_check`；初始化全新会话时不要用。
 `session_max_concurrent_requests` 不一样：它是客户端级的限制机制，会限制发往同一 `session_id` 的并发请求。
@@ -831,7 +831,7 @@ ClickHouse 会话本身仍由服务器加锁，因此把 `session_max_concurrent
 官方设置键有 TypeScript 自动补全；对于较新的 ClickHouse 版本或部署专用设置，也可以使用未列出的键：
 
 ```ts
-import { clickhouseClient, type ClickHouseSettings } from "ck-orm";
+import { clickhouseClient, type ClickHouseSettings } from "@ecospec/ck-orm";
 
 const labSettings: ClickHouseSettings = {
   allow_experimental_correlated_subqueries: 1,
@@ -862,7 +862,7 @@ ck-orm 会在每个请求中强制设置一小组传输契约参数：`http_writ
 - 未提供凭据时，默认用户名为 `default`，密码为空
 
 ## 查询构建器
-<!-- src:fc28245d -->
+<!-- src:91d1eda3 -->
 
 下面的代码片段都假定 `db`、`probeTelemetry` 和文中用到的辅助函数已从 `ck-orm` 导入。
 
@@ -893,7 +893,7 @@ const rows = await db.select().from(probeTelemetry).limit(10);
 ### `from()`、`innerJoin()`、`leftJoin()`
 
 ```ts
-import { ckAlias, ck } from "ck-orm";
+import { ckAlias, ck } from "@ecospec/ck-orm";
 
 const telemetry = ckAlias(probeTelemetry, "telemetry");
 const matchedTelemetry = ckAlias(probeTelemetry, "matched_telemetry");
@@ -916,7 +916,7 @@ const rows = await db
 `asofJoin()` 和 `asofLeftJoin()` 会渲染 ClickHouse 的 `ASOF JOIN` 和 `LEFT ASOF JOIN`。对左侧的每一行，它们只连接右侧值最接近的那一行，而不是所有匹配的行。条件用 `ck.and(...)` 把一个或多个相等条件，以及左右两列之间恰好一个 `ck.gt`、`ck.gte`、`ck.lt` 或 `ck.lte` 组合在一起：
 
 ```ts
-import { ck, ckTable, ckType } from "ck-orm";
+import { ck, ckTable, ckType } from "@ecospec/ck-orm";
 
 const trades = ckTable("trades", {
   tradeId: ckType.uint32("trade_id"),
@@ -990,7 +990,7 @@ const rows = await db
 `.where(...predicates)` 接受可变参数，并按 `AND` 组合。它会忽略 `undefined` 谓词对象，因此你既可以直接传入多个谓词，也可以先用 `ck.and(...)` 和 `ck.or(...)` 组合出分组谓词。
 
 ```ts
-import { ck } from "ck-orm";
+import { ck } from "@ecospec/ck-orm";
 
 const query = db
   .select({
@@ -1010,7 +1010,7 @@ const query = db
 `ck.and(...)` 会跳过 `undefined`，因此可以直接在查询链里按需组装动态过滤条件：
 
 ```ts
-import { ck } from "ck-orm";
+import { ck } from "@ecospec/ck-orm";
 
 const query = db
   .select({
@@ -1060,7 +1060,7 @@ ck.or(
 运行时要组装较多过滤条件时，优先用 `Predicate[]`，再把它展开传给可变参数的 `.where(...predicates)`：
 
 ```ts
-import { ck, type Predicate } from "ck-orm";
+import { ck, type Predicate } from "@ecospec/ck-orm";
 
 const predicates: Predicate[] = [];
 
@@ -1096,7 +1096,7 @@ const query = db
 字面文本搜索示例：
 
 ```ts
-import { ck } from "ck-orm";
+import { ck } from "@ecospec/ck-orm";
 
 const rows = await db
   .select({
@@ -1109,7 +1109,7 @@ const rows = await db
 高级模式匹配示例：
 
 ```ts
-import { ck } from "ck-orm";
+import { ck } from "@ecospec/ck-orm";
 
 const rows = await db
   .select({
@@ -1122,7 +1122,7 @@ const rows = await db
 ### `groupBy()`、`having()`、`orderBy()`、`limit()`、`offset()`
 
 ```ts
-import { ck, fn } from "ck-orm";
+import { ck, fn } from "@ecospec/ck-orm";
 
 const totalSignalStrength = fn.sum(probeTelemetry.signalStrength).as(
   "total_signal_strength",
@@ -1168,7 +1168,7 @@ const query = db.select().from(probeTelemetry).final();
 使用 ClickHouse 的 `LIMIT ... BY ...`：
 
 ```ts
-import { ck } from "ck-orm";
+import { ck } from "@ecospec/ck-orm";
 
 const query = db
   .select({
@@ -1337,7 +1337,7 @@ await db
 用 `$with()` 和 `with()` 管理 CTE：
 
 ```ts
-import { ck, fn } from "ck-orm";
+import { ck, fn } from "@ecospec/ck-orm";
 
 const rankedProbes = db.$with("ranked_probes").as(
   db
@@ -1367,7 +1367,7 @@ const rows = await db
 使用 `db.count(source, ...predicates)` 这个 Drizzle 风格的计数辅助函数。它和 `.where(...predicates)` 使用相同的谓词规则：多个谓词会用 `AND` 组合，`undefined` 谓词对象会被跳过。传给 `ck.eq(...)` 等辅助函数的值为 `undefined` 时，仍会抛出错误。
 
 ```ts
-import { ck } from "ck-orm";
+import { ck } from "@ecospec/ck-orm";
 
 const total = await db.count(
   probeTelemetry,
@@ -1541,14 +1541,14 @@ await db.insertJsonEachRow("tmp_scope", [
 使用裸表名的 `insertJsonEachRow("table_name", rows)` 没有列类型，因此 `Date` 会以带 `Z` 的 ISO 8601 发送，ck-orm 会为该请求设置 `date_time_input_format = best_effort`。对于使用模式表的行，如果某个键不在模式中，处理方式也一样：ck-orm 会原样传递它，因此其中的 `Date` 需要在调用中设置 `clickhouse_settings: { date_time_input_format: "best_effort" }`。在 ClickHouse 25.8 上，`best_effort` 解析器会误读 1970 年之前且带有亚秒位数的时刻，并拒绝 `12:34:56` 这类 `Time` 字符串；由模式指定类型的列可以避开这两个问题。
 
 ## 原始 SQL
-<!-- src:f47b381e -->
+<!-- src:9de9d035 -->
 
 `ck-orm` 自带 SQL 模板 API。如果直接写 SQL 比用构建器更顺手，就用它。
 
 ### `` ckSql`...` ``
 
 ```ts
-import { ckSql, fn } from "ck-orm";
+import { ckSql, fn } from "@ecospec/ck-orm";
 
 const rows = await db.execute(ckSql`
   select
@@ -1563,7 +1563,7 @@ const rows = await db.execute(ckSql`
 ### `ckSql.join()` 和 `ckSql.identifier()`
 
 ```ts
-import { ckSql } from "ck-orm";
+import { ckSql } from "@ecospec/ck-orm";
 
 const fields = ckSql.join(
   [ckSql.identifier("probe_id"), ckSql.identifier("signal_strength")],
@@ -1578,7 +1578,7 @@ const rows = await db.execute(
 ### 带 `query_params` 的原始 SQL
 
 ```ts
-import { ckSql } from "ck-orm";
+import { ckSql } from "@ecospec/ck-orm";
 
 const rows = await db.execute(
   ckSql`select probe_id, signal_strength from probe_telemetry where probe_id = {probe_id:String} limit {limit:Int64}`,
@@ -1619,7 +1619,7 @@ const rows = await db.execute(
 用 `ck.expr()` 把 SQL 片段封装成可复用的 `Selection`：
 
 ```ts
-import { ck, ckSql } from "ck-orm";
+import { ck, ckSql } from "@ecospec/ck-orm";
 
 const query = db.select({
   constantOne: ck.expr(ckSql`1`).as("constant_one"),
@@ -1658,7 +1658,7 @@ for await (const row of db.stream(ckSql`select 1`, {
 ### 表达式中的 Decimal 精度
 
 ```ts
-import { ckSql, ckTable, ckType, fn } from "ck-orm";
+import { ckSql, ckTable, ckType, fn } from "@ecospec/ck-orm";
 
 const measurementLog = ckTable("measurement_log", {
   value: ckType.decimal({ precision: 18, scale: 5 }),
@@ -1687,12 +1687,12 @@ db.insert(measurementLog).values({ value: new Decimal("1.23") as never }); // �
 ```
 
 ## 窗口表达式
-<!-- src:6d0b3f76 -->
+<!-- src:41a3fe6a -->
 
 用 `fn.over(...)` 包装 `fn.*` 函数表达式。可选的窗口规范中，`partitionBy` 只能传入查询构建器的选择项，`orderBy` 只能传入普通的 `ck.asc(...)` / `ck.desc(...)` 值：
 
 ```ts
-import { ck, ckTable, ckType, fn } from "ck-orm";
+import { ck, ckTable, ckType, fn } from "@ecospec/ck-orm";
 
 const events = ckTable("events", {
   id: ckType.int32(),
@@ -1725,7 +1725,7 @@ const rows = await db
 `fn.rowNumber()` 默认通过 `toFloat64` 得到不安全的 `Selection<number>`。需要精确的 `Selection<string>` 时，在 `fn.over(...)` 前调用 `.toSafe()`；需要原生 `UInt64` 传输结构（`Selection<number | string>`）时调用 `.toMixed()`；`.toUnsafe()` 明确对应默认行为。构建器有意不添加 JavaScript 的安全整数检查：ClickHouse 的 `toFloat64` 转换可能把超过 `Number.MAX_SAFE_INTEGER` 的值四舍五入；`.toSafe()` 保留精确的十进制字符串，`.toMixed()` 保留驱动的原生结果结构。Decimal 聚合会保留常规的字符串解码器，并编译成 `CAST(sum(...) OVER (...) AS Decimal(...))`，因此 `OVER` 会留在聚合内部，不会移到转换外面。`fn.over` 有意不接受裸列或原始 SQL 片段；目前这个接口面只支持 `PARTITION BY` 和 `ORDER BY`，窗口帧、命名窗口或其他 ClickHouse 专用子句请使用 `ckSql`。
 
 ## 函数和表函数
-<!-- src:1e16409b -->
+<!-- src:c07edda6 -->
 
 ### `fn`
 
@@ -1803,7 +1803,7 @@ const usDate = fn.replaceRegexpAll(
 `fn.tuple()` 会保留每一项的类型。传入一个值的 `groupArray` 形式会保留这个元组类型和解码器；一元 `fn.arrayReverseSort()` 也会保留相同的数组元素类型：
 
 ```ts
-import { ckTable, ckType, fn } from "ck-orm";
+import { ckTable, ckType, fn } from "@ecospec/ck-orm";
 
 const historyOrder = ckTable("history_order", {
   closedAt: ckType.dateTime64({ precision: 3 }),
@@ -1932,7 +1932,7 @@ const items = fn.arrayReverseSort(fn.withParams("groupArray", [21], pageRow));
 下面的 JSON 和数组示例都假定，虚构的 `probeTelemetry` 模式中还定义了 `metadata: JSON` 和 `tags: Array(String)` 两列。
 
 ```ts
-import { ckType, ck, fn } from "ck-orm";
+import { ckType, ck, fn } from "@ecospec/ck-orm";
 
 const alertCodes = fn.jsonExtract(
   probeTelemetry.metadata,
@@ -1974,7 +1974,7 @@ const secondSampleId = fn.jsonExtract(
 高阶数组函数的参数顺序遵循 ClickHouse。用 `ckSql` 写 lambda，把外部模式中的字段插值进去；lambda 内部变量则保留为裸 SQL 名称。对于元素结构由 lambda 控制的函数（例如 `fn.arrayMap(...)`、`fn.arrayFilter(...)` 和 `fn.range(...)`），默认返回 `Selection<unknown[]>`；如果查询需要更具体的解码元素类型，就链式调用 `.mapWith(...)`。
 
 ```ts
-import { ck, ckSql, fn, type Predicate, type Selection } from "ck-orm";
+import { ck, ckSql, fn, type Predicate, type Selection } from "@ecospec/ck-orm";
 
 const buildRangePredicate = (params: {
   timeColumn: Selection<Date>;
@@ -2003,7 +2003,7 @@ const buildRangePredicate = (params: {
 `fn.arrayJoin(array)` 对应 ClickHouse 的 `arrayJoin`，会把一行输入展开为每个数组元素各占一行。两个数组需要保持位置对应时，把它和 `fn.arrayZip(...)`、`fn.tupleElement(...)` 搭配使用：
 
 ```ts
-import { ck, fn } from "ck-orm";
+import { ck, fn } from "@ecospec/ck-orm";
 
 const sampleIds = ["900001", "900002"];
 const probeIds = ["probe_alpha", "probe_beta"];
@@ -2081,7 +2081,7 @@ const right = ck.inArray(
 数组辅助函数返回带类型的 `Selection` 值，所以可以直接组合到投影、过滤条件、GROUP BY 和连接中：
 
 ```ts
-import { ck, fn } from "ck-orm";
+import { ck, fn } from "@ecospec/ck-orm";
 
 const query = db
   .select({
@@ -2102,7 +2102,7 @@ const query = db
 `fn.count()`、`fn.countIf(predicate)` 和 `fn.uniqExact(expression)` 是 `db.count(...)` 的聚合形式，也遵循同样的三种模式。当计数出现在查询内部（`select`、`having`、GROUP BY 或子查询里），而不是作为顶层标量时，这很有用。它们共用相同的 SQL 包装和解码器，所以三种模式的取舍也一样：
 
 ```ts
-import { ck, fn } from "ck-orm";
+import { ck, fn } from "@ecospec/ck-orm";
 
 const summary = db
   .select({
@@ -2136,7 +2136,7 @@ const summary = db
 ### `fn.table`
 
 ```ts
-import { fn } from "ck-orm";
+import { fn } from "@ecospec/ck-orm";
 
 const numbers = fn.table.call("numbers", 10).as("n");
 
@@ -2148,7 +2148,7 @@ const query = db
 ```
 
 ## 表和物化视图
-<!-- src:03694c38 -->
+<!-- src:2125fd7f -->
 
 `createTable()`、`createMaterializedView()` 和 `dropTable()` 各自发送一条由模式对象生成的 DDL 语句。它们不比较模式、不执行 `ALTER`，也不记录版本；已有表的迁移留在迁移工具里。客户端和会话上都可以调用。它们创建的表和视图是持久的，`runInSession()` 不会删除它们。
 
@@ -2157,7 +2157,7 @@ const query = db
 `createTable(table, options?)` 发送由 `ckTable(...)` 定义渲染出的 `CREATE TABLE` 语句：先是带 DDL 元数据的列，然后是 `ENGINE`、`PARTITION BY`、`PRIMARY KEY`、`ORDER BY`、`SAMPLE BY`、`TTL`、`SETTINGS` 和 `COMMENT`。
 
 ```ts
-import { ckTable, ckType } from "ck-orm";
+import { ckTable, ckType } from "@ecospec/ck-orm";
 
 const usageEvents = ckTable(
   "usage_events",
@@ -2186,7 +2186,7 @@ await db.createTable(usageEvents);
 `createMaterializedView(name, { to, as, mode? })` 创建一个由插入触发的物化视图，写入已有表 `to`。`as` 是 `select()` 构建器，规则与 `insert(to).fromSelect(...)` 相同：必须投影 `to` 的每一个必需列；未知键或类型不匹配是 TypeScript 错误。
 
 ```ts
-import { ckTable, ckType, fn } from "ck-orm";
+import { ckTable, ckType, fn } from "@ecospec/ck-orm";
 
 const usageMinutes = ckTable(
   "usage_minutes",
@@ -2243,7 +2243,7 @@ await db.dropTable(usageMinutes, { ifExists: true, sync: true });
 - 来自 `ckAlias(...)` 的别名表会被拒绝，也不会渲染 `ON CLUSTER`；在集群上，使用迁移工具，或用 `ckSql` 配合 `command()`
 
 ## 会话与临时表
-<!-- src:8f031227 -->
+<!-- src:76d4d39e -->
 
 ClickHouse 不提供传统事务。对于限定范围的分析和需要大范围过滤的工作流，会话级临时表往往是更合适的做法。
 
@@ -2257,7 +2257,7 @@ ClickHouse 不提供传统事务。对于限定范围的分析和需要大范围
 ### `runInSession()`
 
 ```ts
-import { ckTable, ckType, ckSql } from "ck-orm";
+import { ckTable, ckType, ckSql } from "@ecospec/ck-orm";
 
 const tmpScope = ckTable("tmp_scope", {
   probe_id: ckType.string(),
@@ -2352,7 +2352,7 @@ await db.runInSession(async (session) => {
 - 只有明确要去掉本地背压，并且能接受 `SESSION_IS_LOCKED` 时，才调高 `session_max_concurrent_requests`
 
 ## 运行时方法
-<!-- src:2eb8221a -->
+<!-- src:a5098c88 -->
 
 除了查询构建器，客户端还提供更底层的运行时方法。
 
@@ -2462,7 +2462,7 @@ await db.runInSession(
 大多数应用直接使用查询构建器即可。只有在接入已经生成 `CompiledQuery` 的其他层时，才使用 `executeCompiled()` 和 `iteratorCompiled()`。
 
 ```ts
-import { ck, type CompiledQuery } from "ck-orm";
+import { ck, type CompiledQuery } from "@ecospec/ck-orm";
 
 const oneQuery = {
   kind: "compiled-query",
@@ -2494,17 +2494,17 @@ await db.replicasStatus();
 ```
 
 ## 可观测性
-<!-- src:45091b93 -->
+<!-- src:36507038 -->
 
 `ck-orm` 提供两层可观测性能力：
 
 - `logger` 和 `logLevel`：内置日志记录
-- `plugins`：查询生命周期钩子；OpenTelemetry 追踪以 `ck-orm/otel` 插件的形式提供
+- `plugins`：查询生命周期钩子；OpenTelemetry 追踪以 `@ecospec/ck-orm/otel` 插件的形式提供
 
 ### 日志记录器
 
 ```ts
-import type { ClickHouseORMLogger } from "ck-orm";
+import type { ClickHouseORMLogger } from "@ecospec/ck-orm";
 
 const logger: ClickHouseORMLogger = {
   trace(message, fields) {
@@ -2533,7 +2533,7 @@ const db = clickhouseClient({
 
 ### OpenTelemetry 插件
 
-`ck-orm/otel` 的 `otelTracing()` 会为 ck-orm 发给 ClickHouse 的每个请求记录一个客户端 span。它放在单独的入口里：`ck-orm` 主入口从不导入 OpenTelemetry，所以不做追踪的应用、浏览器端的打包产物和边缘 worker 不会为它付出任何代价。`@opentelemetry/api` 是可选的对等依赖项，只有 `ck-orm/otel` 会导入它。
+`@ecospec/ck-orm/otel` 的 `otelTracing()` 会为 ck-orm 发给 ClickHouse 的每个请求记录一个客户端 span。它放在单独的入口里：`ck-orm` 主入口从不导入 OpenTelemetry，所以不做追踪的应用、浏览器端的打包产物和边缘 worker 不会为它付出任何代价。`@opentelemetry/api` 是可选的对等依赖项，只有 `@ecospec/ck-orm/otel` 会导入它。
 
 #### 设置
 
@@ -2577,8 +2577,8 @@ sdk.start();
 然后把插件加到客户端上：
 
 ```ts
-import { clickhouseClient } from "ck-orm";
-import { otelTracing } from "ck-orm/otel";
+import { clickhouseClient } from "@ecospec/ck-orm";
+import { otelTracing } from "@ecospec/ck-orm/otel";
 
 const db = clickhouseClient({
   databaseUrl: "http://127.0.0.1:8123/telemetry_lab",
@@ -2638,7 +2638,7 @@ ClickHouse 把这些 span 写入 `system.opentelemetry_span_log`，不会自行�
 插件是一个带 `name` 的对象，最多可以有三个钩子：
 
 ```ts
-import { clickhouseClient, type ClickHouseORMPlugin } from "ck-orm";
+import { clickhouseClient, type ClickHouseORMPlugin } from "@ecospec/ck-orm";
 
 const slowQueries = (thresholdMs: number): ClickHouseORMPlugin => ({
   name: "slow-queries",
@@ -2686,14 +2686,14 @@ const requestSource: ClickHouseORMPlugin = {
 - `ClickHouseORMQueryResultEvent`
 - `ClickHouseORMQueryErrorEvent`
 - `ClickHouseORMQueryStatistics`
-- `ClickHouseORMTracingOptions`（来自 `ck-orm/otel`）
+- `ClickHouseORMTracingOptions`（来自 `@ecospec/ck-orm/otel`）
 - `ClickHouseORMLogLevel`
 
 内置事件字段包括 `databaseName`、`serverAddress`、`serverPort`、`requestTimeoutMs`、`statementHash`、`querySummary`、`queryId`、`sessionId`；如果 ck-orm 无需从原始 SQL 猜测就能识别出单个表，还会包括 `tableName`。
 非流式 JSON 查询在服务器返回统计信息时，也会包含 ClickHouse 响应统计：`serverElapsedMs`、`readRows`、`readBytes`、`resultRows` 和 `rowsBeforeLimitAtLeast`。
 
 ## 错误模型
-<!-- src:b4b93db0 -->
+<!-- src:83d6a8eb -->
 
 公开错误类型（只导出类型）：
 
@@ -2729,7 +2729,7 @@ const requestSource: ClickHouseORMPlugin = {
 先把完整的错误上下文记录到服务端日志中，再向应用调用方返回精简的公开错误：
 
 ```ts
-import { isClickHouseORMError, isDecodeError } from "ck-orm";
+import { isClickHouseORMError, isDecodeError } from "@ecospec/ck-orm";
 
 const toPublicQueryError = (error: unknown) => {
   if (isDecodeError(error)) {

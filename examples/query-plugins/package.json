@@ -7,6 +7,6 @@
     "test": "bun test"
   },
   "dependencies": {
-    "ck-orm": "file:../.."
+    "@ecospec/ck-orm": "file:../.."
   }
 }

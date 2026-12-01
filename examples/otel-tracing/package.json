@@ -9,6 +9,6 @@
   "dependencies": {
     "@opentelemetry/api": "^1.9.1",
     "@opentelemetry/sdk-trace-node": "^2.7.0",
-    "ck-orm": "file:../.."
+    "@ecospec/ck-orm": "file:../.."
   }
 }

@@ -1,5 +1,5 @@
 {
-  "name": "ck-orm",
+  "name": "@ecospec/ck-orm",
   "version": "0.0.34",
   "type": "module",
   "main": "src/index.ts",
@@ -19,7 +19,7 @@
   ],
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/MunMunMiao/ck-orm.git"
+    "url": "git+https://github.com/ecospec/ck-orm.git"
   },
   "scripts": {
     "build": "bun x --bun tsdown --config-loader native --config tsdown.config.ts",

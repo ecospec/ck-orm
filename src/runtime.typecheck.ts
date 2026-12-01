@@ -166,7 +166,7 @@ clickhouseClient({
 
 clickhouseClient({
   databaseUrl: "http://localhost:8123/typecheck_db",
-  // @ts-expect-error tracing moved to plugins: [otelTracing()] from "ck-orm/otel"
+  // @ts-expect-error tracing moved to plugins: [otelTracing()] from "@ecospec/ck-orm/otel"
   tracing: {},
 });
 

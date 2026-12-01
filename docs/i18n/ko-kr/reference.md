@@ -1,33 +1,33 @@
 ## 설치
-<!-- src:e86aaf8a -->
+<!-- src:32b233a3 -->
 
 ```bash [bun]
-bun add ck-orm
+bun add @ecospec/ck-orm
 ```
 
 ```bash [npm]
-npm install ck-orm
+npm install @ecospec/ck-orm
 ```
 
 ```bash [pnpm]
-pnpm add ck-orm
+pnpm add @ecospec/ck-orm
 ```
 
 ```bash [yarn]
-yarn add ck-orm
+yarn add @ecospec/ck-orm
 ```
 
-ck-orm에는 필수 종속성이 없습니다. OpenTelemetry 트레이싱은 `ck-orm/otel`이라는 별도 진입점으로 제공되며, `@opentelemetry/api`는 이 진입점에서만 사용하는 선택적 peer dependency입니다. 기본 `ck-orm` 진입점은 OpenTelemetry를 import하지 않으므로, 트레이싱을 쓰지 않는 애플리케이션, 브라우저 번들, 엣지 워커에는 OpenTelemetry가 설치되지도 번들에 포함되지도 않습니다. 쿼리를 트레이싱하려면 [OpenTelemetry 플러그인](#opentelemetry-plugin)의 설정 방법을 따르세요.
+ck-orm에는 필수 종속성이 없습니다. OpenTelemetry 트레이싱은 `@ecospec/ck-orm/otel`이라는 별도 진입점으로 제공되며, `@opentelemetry/api`는 이 진입점에서만 사용하는 선택적 peer dependency입니다. 기본 `ck-orm` 진입점은 OpenTelemetry를 import하지 않으므로, 트레이싱을 쓰지 않는 애플리케이션, 브라우저 번들, 엣지 워커에는 OpenTelemetry가 설치되지도 번들에 포함되지도 않습니다. 쿼리를 트레이싱하려면 [OpenTelemetry 플러그인](#opentelemetry-plugin)의 설정 방법을 따르세요.
 
 ## 빠른 시작
-<!-- src:847057c0 -->
+<!-- src:31118861 -->
 
 아래 예제는 흐름을 따라가기 쉽도록 테이블 하나만 사용합니다.
 
 ### 1. 스키마 정의
 
 ```ts
-import { ckTable, ckType } from "ck-orm";
+import { ckTable, ckType } from "@ecospec/ck-orm";
 
 export const probeTelemetry = ckTable(
   "probe_telemetry",
@@ -58,7 +58,7 @@ export const probeTelemetry = ckTable(
 ### 2. 클라이언트 생성
 
 ```ts
-import { clickhouseClient } from "ck-orm";
+import { clickhouseClient } from "@ecospec/ck-orm";
 
 export const db = clickhouseClient({
   host: "http://127.0.0.1:8123",
@@ -75,7 +75,7 @@ export const db = clickhouseClient({
 ### 3. 데이터 조회
 
 ```ts
-import { ck, fn } from "ck-orm";
+import { ck, fn } from "@ecospec/ck-orm";
 import { db } from "./db";
 import { probeTelemetry } from "./schema";
 
@@ -101,11 +101,11 @@ const rows = await query;
 
 ### 4. 쿼리 관찰
 
-`plugins`로 ck-orm이 ClickHouse에 보내는 모든 요청에 훅을 걸 수 있습니다. `ck-orm/otel`의 `otelTracing()`은 SDK가 실행 중이면 요청마다 OpenTelemetry 스팬을 만듭니다. 설정 방법은 [OpenTelemetry 플러그인](#opentelemetry-plugin)에, 직접 훅을 작성하는 방법은 [플러그인 작성](#writing-plugins)에 있습니다.
+`plugins`로 ck-orm이 ClickHouse에 보내는 모든 요청에 훅을 걸 수 있습니다. `@ecospec/ck-orm/otel`의 `otelTracing()`은 SDK가 실행 중이면 요청마다 OpenTelemetry 스팬을 만듭니다. 설정 방법은 [OpenTelemetry 플러그인](#opentelemetry-plugin)에, 직접 훅을 작성하는 방법은 [플러그인 작성](#writing-plugins)에 있습니다.
 
 ```ts
-import { clickhouseClient } from "ck-orm";
-import { otelTracing } from "ck-orm/otel";
+import { clickhouseClient } from "@ecospec/ck-orm";
+import { otelTracing } from "@ecospec/ck-orm/otel";
 
 export const db = clickhouseClient({
   host: "http://127.0.0.1:8123",
@@ -120,7 +120,7 @@ export const db = clickhouseClient({
 [예제 페이지](https://ck-orm.lyz.cloud/examples/)는 실행 가능한 쿼리와 각 쿼리가 ClickHouse에 보내는 SQL을 그대로 보여 줍니다. 각 예제는 [`examples/`](../examples)에 있는 프로젝트이며, 각각 자체 테스트를 포함합니다. 실제 ClickHouse를 대상으로 하는 테스트는 [`e2e/`](../e2e)에 있고, 운영 환경과 비슷한 시나리오 스키마는 [`e2e/scenarios.ts`](../e2e/scenarios.ts)에 있습니다.
 
 ## 핵심 개념
-<!-- src:a6fa96d2 -->
+<!-- src:7cd2e3b0 -->
 
 다음 경계를 염두에 두고 `ck-orm`을 사용하세요:
 
@@ -132,14 +132,14 @@ export const db = clickhouseClient({
 - 데이터베이스 연결은 `clickhouseClient(...)`에서 설정합니다.
 - 기본적으로 빌더 쿼리를 사용하고, ClickHouse 전용 표현식이 필요할 때는 원시 SQL도 사용할 수 있습니다.
 - `runInSession()`은 ClickHouse 세션 헬퍼이며 트랜잭션이 아닙니다.
-- `plugins`는 ck-orm이 보내는 모든 요청을 관찰합니다. 트레이싱은 필요할 때 켜는 `ck-orm/otel` 플러그인이며 기본 진입점에는 포함되지 않습니다.
+- `plugins`는 ck-orm이 보내는 모든 요청을 관찰합니다. 트레이싱은 필요할 때 켜는 `@ecospec/ck-orm/otel` 플러그인이며 기본 진입점에는 포함되지 않습니다.
 - `leftJoin()`과 `asofLeftJoin()`은 기본적으로 SQL 스타일의 NULL 처리 규칙을 사용합니다.
 - 값이 크거나 손실 위험이 큰 숫자 결과는 암묵적으로 형변환하지 않고 보수적으로 디코딩합니다.
 
 `ck-orm`은 타입 기반으로 ClickHouse를 다루는 데 초점을 둡니다. 테이블 정의, 쿼리 조합, 쓰기 헬퍼, 세션 헬퍼, 옵저버빌리티를 다룹니다. `createTable()`, `createMaterializedView()`, `dropTable()`은 각각 DDL 문 하나를 실행합니다. 스키마 마이그레이션(스키마 비교, `ALTER`, 버전 관리)은 애플리케이션의 마이그레이션 도구에 그대로 둡니다.
 
 ## 스키마 DSL
-<!-- src:5149bff0 -->
+<!-- src:6f723d59 -->
 
 ### `ckTable()`
 
@@ -148,7 +148,7 @@ export const db = clickhouseClient({
 이 섹션의 예제는 다음 import 구문을 사용합니다.
 
 ```ts
-import { ckTable, ckType, ckSql } from "ck-orm";
+import { ckTable, ckType, ckSql } from "@ecospec/ck-orm";
 ```
 
 ```ts
@@ -262,7 +262,7 @@ const ingestVersion: TelemetryInsert["ingestVersion"] = "1";
 - `InferInsertSchema<TSchema>`
 
 ```ts
-import type { InferInsertModel, InferSelectModel, InferSelectSchema } from "ck-orm";
+import type { InferInsertModel, InferSelectModel, InferSelectSchema } from "@ecospec/ck-orm";
 
 type TelemetryRow = InferSelectModel<typeof probeTelemetry>;
 type TelemetryInsert = InferInsertModel<typeof probeTelemetry>;
@@ -281,7 +281,7 @@ type TelemetryRows = InferSelectSchema<typeof telemetryTables>;
 모든 컬럼 빌더는 체이너블 `$type<T>()` 메서드를 제공합니다. 이 메서드는 런타임 동작을 바꾸지 않으면서 컬럼의 TypeScript 타입만 재정의합니다. 기본으로 추론된 타입이 도메인에서 필요한 범위보다 넓을 때 사용하세요.
 
 ```ts
-import { ckTable, ckType } from "ck-orm";
+import { ckTable, ckType } from "@ecospec/ck-orm";
 
 type UserId = number & { readonly __brand: "UserId" };
 
@@ -413,7 +413,7 @@ ck-orm은 ClickHouse 24.x 이상에 도입된 **새 JSON 데이터 타입**을 �
 가장 단순하게는 다른 ck-orm 컬럼 팩토리와 같은 방식으로 정의합니다.
 
 ```ts
-import { ckTable, ckType } from "ck-orm";
+import { ckTable, ckType } from "@ecospec/ck-orm";
 
 const auditLogs = ckTable("audit_logs", {
   id: ckType.uint64(),
@@ -511,7 +511,7 @@ ckType.json("payload", { typeHints: { user_id: ckType.uint64() } })
 > `castPath(P, ckType.X())`를 사용하세요. 반환 타입은 캐스팅에 사용한 컬럼에서 가져옵니다.
 
 ```ts
-import { gt } from "ck-orm";
+import { gt } from "@ecospec/ck-orm";
 
 const recentVip = await db
   .select({
@@ -562,7 +562,7 @@ await db.select({ a: col.path("a") }).from(validated).execute();
 경로 문자열을 런타임에 만들거나 `T`에 선언하지 않은 경로를 읽어야 한다면 `fn.*` 네임스페이스를 사용하세요.
 
 ```ts
-import { fn } from "ck-orm";
+import { fn } from "@ecospec/ck-orm";
 
 const userPath = userInput as string;
 await db.select({
@@ -631,7 +631,7 @@ await db.insert(auditLogs).values({ id: "1" }); // payload filled by CH DEFAULT
 같은 테이블이 쿼리에 두 번 이상 등장해야 할 때 `ckAlias()`를 사용하세요.
 
 ```ts
-import { fn, ck, ckAlias } from "ck-orm";
+import { fn, ck, ckAlias } from "@ecospec/ck-orm";
 
 const telemetry = ckAlias(probeTelemetry, "telemetry");
 ```
@@ -792,7 +792,7 @@ ckType.qbit("embedding", ckType.float32(), { dimensions: 8 });
 목록에는 `MATERIALIZED`와 `ALIAS` 컬럼을 넣지 않습니다. 명시적으로 넘겨도 허용되지 않습니다.
 
 ## 클라이언트 구성
-<!-- src:d9be8df3 -->
+<!-- src:9040a026 -->
 
 클라이언트는 `clickhouseClient()`로 만듭니다.
 
@@ -869,7 +869,7 @@ const db = clickhouseClient({
 | `session_max_concurrent_requests` | 이 클라이언트에서 같은 `session_id`에 허용되는 최대 동시 요청 수(기본값 `1`) |
 | `compression.response` | 기본값인 `false`에서는 스트리밍 요청이 `enable_http_compression = 0`을 보내므로 행이 ClickHouse에서 생성되는 대로 도착합니다. 스트리밍이 아닌 요청은 서버 기본값을 그대로 사용합니다(ClickHouse 26.3 이상에서는 클라이언트가 허용하면 응답을 압축합니다). `true`로 설정하면 모든 응답을 압축하므로, 데이터가 드문 스트림은 압축 블록이 채워질 때까지 지연될 수 있습니다. |
 | `logger` / `logLevel` | 로거 연동 |
-| `plugins` | `ck-orm/otel`의 `otelTracing()` 같은 쿼리 라이프사이클 플러그인 |
+| `plugins` | `@ecospec/ck-orm/otel`의 `otelTracing()` 같은 쿼리 라이프사이클 플러그인 |
 
 세션 수명을 제어하는 옵션은 의도적으로 요청 범위로만 동작합니다. `session_timeout`은 개별 쿼리 또는 `runInSession(...)`에 넘기세요. `session_check`는 기존 `session_id`를 이어 쓸 때 사용하고, 새 세션을 시작할 때는 사용하지 마세요.
 `session_max_concurrent_requests`는 다르게 동작합니다. 클라이언트 수준에서 같은 `session_id`를 대상으로 겹치는 요청 수를 제한합니다.
@@ -885,7 +885,7 @@ const db = clickhouseClient({
 공식 설정 키는 TypeScript 자동 완성을 지원하며, 임의의 키도 최신 ClickHouse 버전이나 배포 환경별 설정에 사용할 수 있습니다:
 
 ```ts
-import { clickhouseClient, type ClickHouseSettings } from "ck-orm";
+import { clickhouseClient, type ClickHouseSettings } from "@ecospec/ck-orm";
 
 const labSettings: ClickHouseSettings = {
   allow_experimental_correlated_subqueries: 1,
@@ -916,7 +916,7 @@ ck-orm은 모든 요청에 전송 계약에 필요한 최소 설정 집합을 �
 - 자격 증명을 지정하지 않으면 사용자 이름은 `default`이고 비밀번호는 빈 문자열입니다.
 
 ## 쿼리 빌더
-<!-- src:fc28245d -->
+<!-- src:91d1eda3 -->
 
 아래 코드 조각에서는 `db`, `probeTelemetry`와 코드에 나오는 헬퍼를 `ck-orm`에서 가져왔다고 가정합니다.
 
@@ -947,7 +947,7 @@ const rows = await db.select().from(probeTelemetry).limit(10);
 ### `from()`, `innerJoin()`, `leftJoin()`
 
 ```ts
-import { ckAlias, ck } from "ck-orm";
+import { ckAlias, ck } from "@ecospec/ck-orm";
 
 const telemetry = ckAlias(probeTelemetry, "telemetry");
 const matchedTelemetry = ckAlias(probeTelemetry, "matched_telemetry");
@@ -970,7 +970,7 @@ const rows = await db
 `asofJoin()`과 `asofLeftJoin()`은 ClickHouse의 `ASOF JOIN`과 `LEFT ASOF JOIN`을 렌더링합니다. 왼쪽의 각 행에 대해 일치하는 행을 모두 조인하는 대신, 값이 가장 가까운 오른쪽 행 하나만 조인합니다. 조건은 `ck.and(...)`로 하나 이상의 동등 조건과, 왼쪽 컬럼과 오른쪽 컬럼 사이의 `ck.gt`, `ck.gte`, `ck.lt`, `ck.lte` 중 정확히 하나를 묶습니다.
 
 ```ts
-import { ck, ckTable, ckType } from "ck-orm";
+import { ck, ckTable, ckType } from "@ecospec/ck-orm";
 
 const trades = ckTable("trades", {
   tradeId: ckType.uint32("trade_id"),
@@ -1044,7 +1044,7 @@ const rows = await db
 `.where(...predicates)`는 조건을 가변 인수로 받아 `AND`로 묶는 API입니다. 조건 객체가 `undefined`이면 무시하므로 조건을 여러 개 직접 넘기거나 `ck.and(...)`나 `ck.or(...)`로 그룹을 만들 수 있습니다.
 
 ```ts
-import { ck } from "ck-orm";
+import { ck } from "@ecospec/ck-orm";
 
 const query = db
   .select({
@@ -1064,7 +1064,7 @@ const query = db
 `ck.and(...)`는 `undefined`를 건너뛰므로 동적 필터를 인라인으로 쉽게 조합할 수 있습니다:
 
 ```ts
-import { ck } from "ck-orm";
+import { ck } from "@ecospec/ck-orm";
 
 const query = db
   .select({
@@ -1114,7 +1114,7 @@ ck.or(
 런타임에 만드는 필터가 커지면 `Predicate[]`에 조건을 모아 가변 인수를 받는 `.where(...predicates)`에 넘기는 편이 좋습니다:
 
 ```ts
-import { ck, type Predicate } from "ck-orm";
+import { ck, type Predicate } from "@ecospec/ck-orm";
 
 const predicates: Predicate[] = [];
 
@@ -1150,7 +1150,7 @@ const query = db
 리터럴 텍스트 검색 예제:
 
 ```ts
-import { ck } from "ck-orm";
+import { ck } from "@ecospec/ck-orm";
 
 const rows = await db
   .select({
@@ -1163,7 +1163,7 @@ const rows = await db
 고급 패턴 예제:
 
 ```ts
-import { ck } from "ck-orm";
+import { ck } from "@ecospec/ck-orm";
 
 const rows = await db
   .select({
@@ -1176,7 +1176,7 @@ const rows = await db
 ### `groupBy()`, `having()`, `orderBy()`, `limit()`, `offset()`
 
 ```ts
-import { ck, fn } from "ck-orm";
+import { ck, fn } from "@ecospec/ck-orm";
 
 const totalSignalStrength = fn.sum(probeTelemetry.signalStrength).as(
   "total_signal_strength",
@@ -1222,7 +1222,7 @@ const query = db.select().from(probeTelemetry).final();
 ClickHouse의 `LIMIT ... BY ...`를 사용하세요.
 
 ```ts
-import { ck } from "ck-orm";
+import { ck } from "@ecospec/ck-orm";
 
 const query = db
   .select({
@@ -1388,7 +1388,7 @@ SelectBuilder 메서드 이름인 `from`, `where`, `select`, `as`, `innerJoin`, 
 CTE에는 `$with()`와 `with()`를 사용하세요.
 
 ```ts
-import { ck, fn } from "ck-orm";
+import { ck, fn } from "@ecospec/ck-orm";
 
 const rankedProbes = db.$with("ranked_probes").as(
   db
@@ -1418,7 +1418,7 @@ const rows = await db
 `db.count(source, ...predicates)`는 Drizzle 스타일의 개수 조회 헬퍼입니다. `.where(...predicates)`와 같은 조건 처리 규칙을 따릅니다. 여러 조건은 `AND`로 결합하고 `undefined`인 조건 객체는 건너뜁니다. `ck.eq(...)` 같은 헬퍼 안의 값에 `undefined`를 넣으면 여전히 예외가 발생합니다.
 
 ```ts
-import { ck } from "ck-orm";
+import { ck } from "@ecospec/ck-orm";
 
 const total = await db.count(
   probeTelemetry,
@@ -1592,14 +1592,14 @@ await db.insertJsonEachRow("tmp_scope", [
 테이블 이름만 있는 `insertJsonEachRow("table_name", rows)`에는 컬럼 타입이 없습니다. 따라서 `Date`는 `Z`가 포함된 ISO 8601로 보내고, ck-orm은 해당 요청에 `date_time_input_format = best_effort`를 설정합니다. 스키마가 있는 테이블의 행에서 스키마에 없는 키도 같은 규칙을 따릅니다. ck-orm은 이런 필드를 그대로 통과시키므로 해당 키의 `Date`에는 호출 시 `clickhouse_settings: { date_time_input_format: "best_effort" }`가 필요합니다. ClickHouse 25.8에서는 `best_effort` 파서가 소수 초가 포함된 1970년 이전 시각을 잘못 읽고 `12:34:56` 같은 `Time` 문자열을 거부합니다. 스키마로 타입이 지정된 컬럼을 사용하면 이 두 문제를 모두 피할 수 있습니다.
 
 ## 원시 SQL
-<!-- src:f47b381e -->
+<!-- src:9de9d035 -->
 
 `ck-orm`에는 자체 SQL 템플릿 API가 있습니다. 이미 작성하려는 SQL을 빌더 문법으로 표현하는 것보다 직접 쓰는 편이 더 간단할 때 사용하세요.
 
 ### `` ckSql`...` ``
 
 ```ts
-import { ckSql, fn } from "ck-orm";
+import { ckSql, fn } from "@ecospec/ck-orm";
 
 const rows = await db.execute(ckSql`
   select
@@ -1614,7 +1614,7 @@ const rows = await db.execute(ckSql`
 ### `ckSql.join()`과 `ckSql.identifier()`
 
 ```ts
-import { ckSql } from "ck-orm";
+import { ckSql } from "@ecospec/ck-orm";
 
 const fields = ckSql.join(
   [ckSql.identifier("probe_id"), ckSql.identifier("signal_strength")],
@@ -1629,7 +1629,7 @@ const rows = await db.execute(
 ### `query_params`를 사용하는 원시 SQL
 
 ```ts
-import { ckSql } from "ck-orm";
+import { ckSql } from "@ecospec/ck-orm";
 
 const rows = await db.execute(
   ckSql`select probe_id, signal_strength from probe_telemetry where probe_id = {probe_id:String} limit {limit:Int64}`,
@@ -1670,7 +1670,7 @@ const rows = await db.execute(
 `ck.expr()`로 SQL 조각을 재사용 가능한 `Selection`으로 감싸세요.
 
 ```ts
-import { ck, ckSql } from "ck-orm";
+import { ck, ckSql } from "@ecospec/ck-orm";
 
 const query = db.select({
   constantOne: ck.expr(ckSql`1`).as("constant_one"),
@@ -1709,7 +1709,7 @@ for await (const row of db.stream(ckSql`select 1`, {
 ### 표현식의 Decimal 정밀도
 
 ```ts
-import { ckSql, ckTable, ckType, fn } from "ck-orm";
+import { ckSql, ckTable, ckType, fn } from "@ecospec/ck-orm";
 
 const measurementLog = ckTable("measurement_log", {
   value: ckType.decimal({ precision: 18, scale: 5 }),
@@ -1738,12 +1738,12 @@ db.insert(measurementLog).values({ value: new Decimal("1.23") as never }); // �
 ```
 
 ## 윈도 표현식
-<!-- src:6d0b3f76 -->
+<!-- src:41a3fe6a -->
 
 `fn.*` 함수 표현식은 `fn.over(...)`로 감싸세요. 선택적 옵션 객체에서 `partitionBy`에는 빌더 Selection 값만, `orderBy`에는 일반 `ck.asc(...)` / `ck.desc(...)` 값만 지정할 수 있습니다.
 
 ```ts
-import { ck, ckTable, ckType, fn } from "ck-orm";
+import { ck, ckTable, ckType, fn } from "@ecospec/ck-orm";
 
 const events = ckTable("events", {
   id: ckType.int32(),
@@ -1776,7 +1776,7 @@ const rows = await db
 `fn.rowNumber()`의 기본값은 `toFloat64`를 사용하는 안전하지 않은 `Selection<number>`입니다. 정확한 `Selection<string>`이 필요하면 `fn.over(...)` 전에 `.toSafe()`를 호출하고, 네이티브 `UInt64` 전송 형태(`Selection<number | string>`)가 필요하면 `.toMixed()`를 호출하세요. `.toUnsafe()`는 기본 동작을 명시적으로 선택합니다. 빌더는 의도적으로 JavaScript 안전 정수 검사를 추가하지 않습니다. ClickHouse의 `toFloat64` 변환은 `Number.MAX_SAFE_INTEGER`보다 큰 값을 반올림할 수 있습니다. `.toSafe()`는 정확한 10진수 문자열을 유지하고 `.toMixed()`는 드라이버의 네이티브 결과 형태를 유지합니다. Decimal 집계는 기존 문자열 디코더를 유지하며 `CAST(sum(...) OVER (...) AS Decimal(...))`로 컴파일됩니다. 따라서 `OVER`는 캐스트 바깥이 아니라 집계 함수 안에 남습니다. `fn.over`는 단일 컬럼이나 원시 SQL 조각을 의도적으로 받지 않습니다. 이 API는 우선 `PARTITION BY`와 `ORDER BY`만 지원합니다. 프레임, 이름 있는 윈도, 그 밖의 ClickHouse 전용 절에는 `ckSql`을 사용하세요.
 
 ## 함수와 테이블 함수
-<!-- src:1e16409b -->
+<!-- src:c07edda6 -->
 
 ### `fn`
 
@@ -1880,7 +1880,7 @@ const usDate = fn.replaceRegexpAll(
 타입을 유지합니다.
 
 ```ts
-import { ckTable, ckType, fn } from "ck-orm";
+import { ckTable, ckType, fn } from "@ecospec/ck-orm";
 
 const historyOrder = ckTable("history_order", {
   closedAt: ckType.dateTime64({ precision: 3 }),
@@ -2009,7 +2009,7 @@ const items = fn.arrayReverseSort(fn.withParams("groupArray", [21], pageRow));
 아래 JSON과 배열 예제에서는 가상의 `probeTelemetry` 스키마에 `metadata: JSON`과 `tags: Array(String)` 컬럼도 있다고 가정합니다.
 
 ```ts
-import { ckType, ck, fn } from "ck-orm";
+import { ckType, ck, fn } from "@ecospec/ck-orm";
 
 const alertCodes = fn.jsonExtract(
   probeTelemetry.metadata,
@@ -2051,7 +2051,7 @@ const secondSampleId = fn.jsonExtract(
 고차 배열 함수는 ClickHouse의 매개변수 순서를 따릅니다. 람다는 `ckSql`로 작성하고 바깥쪽 스키마 필드는 보간하며, 람다 내부 변수는 SQL 이름 그대로 둡니다. `fn.arrayMap(...)`, `fn.arrayFilter(...)`, `fn.range(...)`처럼 람다가 요소의 형태를 결정하는 함수는 기본적으로 `Selection<unknown[]>`을 반환합니다. 쿼리에서 요소를 더 구체적인 타입으로 디코딩해야 하면 `.mapWith(...)`를 이어서 호출하세요.
 
 ```ts
-import { ck, ckSql, fn, type Predicate, type Selection } from "ck-orm";
+import { ck, ckSql, fn, type Predicate, type Selection } from "@ecospec/ck-orm";
 
 const buildRangePredicate = (params: {
   timeColumn: Selection<Date>;
@@ -2080,7 +2080,7 @@ const buildRangePredicate = (params: {
 `fn.arrayJoin(array)`는 ClickHouse `arrayJoin`에 대응하며 입력 행 하나를 배열 요소마다 한 행씩 펼칩니다. 두 배열의 같은 위치에 있는 값들을 짝으로 유지해야 하면 `fn.arrayZip(...)`과 `fn.tupleElement(...)`를 함께 사용하세요.
 
 ```ts
-import { ck, fn } from "ck-orm";
+import { ck, fn } from "@ecospec/ck-orm";
 
 const sampleIds = ["900001", "900002"];
 const probeIds = ["probe_alpha", "probe_beta"];
@@ -2158,7 +2158,7 @@ const right = ck.inArray(
 배열 헬퍼는 타입이 지정된 `Selection` 값을 반환하므로 프로젝션, 필터, 그룹 및 조인에서 조합할 수 있습니다.
 
 ```ts
-import { ck, fn } from "ck-orm";
+import { ck, fn } from "@ecospec/ck-orm";
 
 const query = db
   .select({
@@ -2179,7 +2179,7 @@ const query = db
 `fn.count()`, `fn.countIf(predicate)`, `fn.uniqExact(expression)`은 `db.count(...)`에 대응하는 집계 함수이며 같은 세 가지 모드를 따릅니다. 최상위 스칼라가 아니라 쿼리 중간(`select`, `having`, GROUP BY 절, 서브쿼리)에 카운트를 넣을 때 유용합니다. SQL 래퍼와 디코더를 공유하므로 모드별 장단점도 같습니다.
 
 ```ts
-import { ck, fn } from "ck-orm";
+import { ck, fn } from "@ecospec/ck-orm";
 
 const summary = db
   .select({
@@ -2213,7 +2213,7 @@ const summary = db
 ### `fn.table`
 
 ```ts
-import { fn } from "ck-orm";
+import { fn } from "@ecospec/ck-orm";
 
 const numbers = fn.table.call("numbers", 10).as("n");
 
@@ -2225,7 +2225,7 @@ const query = db
 ```
 
 ## 테이블과 구체화된 뷰
-<!-- src:03694c38 -->
+<!-- src:2125fd7f -->
 
 `createTable()`, `createMaterializedView()`, `dropTable()`은 각각 스키마 객체로 만든 DDL 문을 하나씩 보냅니다. 스키마를 비교하거나 `ALTER`를 실행하거나 버전을 기록하지 않습니다. 기존 테이블의 마이그레이션은 마이그레이션 도구에 두세요. 클라이언트와 세션에서 모두 사용할 수 있습니다. 이들이 만드는 테이블과 뷰는 지속되며, `runInSession()`은 삭제하지 않습니다.
 
@@ -2234,7 +2234,7 @@ const query = db
 `createTable(table, options?)`은 `ckTable(...)` 정의에서 렌더링한 `CREATE TABLE` 문을 보냅니다. DDL 메타데이터가 있는 컬럼 다음에 `ENGINE`, `PARTITION BY`, `PRIMARY KEY`, `ORDER BY`, `SAMPLE BY`, `TTL`, `SETTINGS`, `COMMENT`가 옵니다.
 
 ```ts
-import { ckTable, ckType } from "ck-orm";
+import { ckTable, ckType } from "@ecospec/ck-orm";
 
 const usageEvents = ckTable(
   "usage_events",
@@ -2263,7 +2263,7 @@ await db.createTable(usageEvents);
 `createMaterializedView(name, { to, as, mode? })`는 삽입이 일어날 때 기존 테이블 `to`에 쓰는 구체화된 뷰를 만듭니다. `as`는 `insert(to).fromSelect(...)`와 같은 규칙의 select 빌더입니다. `to`의 필수 컬럼을 모두 프로젝션해야 하며, 알 수 없는 키나 타입 불일치는 TypeScript 오류입니다.
 
 ```ts
-import { ckTable, ckType, fn } from "ck-orm";
+import { ckTable, ckType, fn } from "@ecospec/ck-orm";
 
 const usageMinutes = ckTable(
   "usage_minutes",
@@ -2320,7 +2320,7 @@ await db.dropTable(usageMinutes, { ifExists: true, sync: true });
 - `ckAlias(...)`로 만든 별칭 테이블은 거부되며, `ON CLUSTER`도 렌더링되지 않습니다. 클러스터에서는 마이그레이션 도구를 쓰거나 `ckSql`과 `command()`를 사용하세요.
 
 ## 세션과 임시 테이블
-<!-- src:8f031227 -->
+<!-- src:76d4d39e -->
 
 ClickHouse는 일반적인 트랜잭션을 제공하지 않습니다. 범위를 제한한 분석이나 큰 필터를 처리할 때는 세션 단위 임시 테이블이 적합한 기본 수단인 경우가 많습니다.
 
@@ -2334,7 +2334,7 @@ ClickHouse는 일반적인 트랜잭션을 제공하지 않습니다. 범위를 
 ### `runInSession()`
 
 ```ts
-import { ckTable, ckType, ckSql } from "ck-orm";
+import { ckTable, ckType, ckSql } from "@ecospec/ck-orm";
 
 const tmpScope = ckTable("tmp_scope", {
   probe_id: ckType.string(),
@@ -2429,7 +2429,7 @@ await db.runInSession(async (session) => {
 - 로컬 백프레셔를 없애려는 의도가 분명하고 `SESSION_IS_LOCKED`를 감수할 수 있을 때만 `session_max_concurrent_requests`를 높이세요.
 
 ## 런타임 메서드
-<!-- src:2eb8221a -->
+<!-- src:a5098c88 -->
 
 빌더 외에도 클라이언트는 저수준 런타임 메서드를 제공합니다.
 
@@ -2538,7 +2538,7 @@ await db.runInSession(
 대부분의 애플리케이션에서는 빌더를 직접 사용하면 됩니다. 이미 `CompiledQuery`를 만드는 다른 계층과 연동할 때만 `executeCompiled()`와 `iteratorCompiled()`를 사용하세요.
 
 ```ts
-import { ck, type CompiledQuery } from "ck-orm";
+import { ck, type CompiledQuery } from "@ecospec/ck-orm";
 
 const oneQuery = {
   kind: "compiled-query",
@@ -2570,17 +2570,17 @@ await db.replicasStatus();
 ```
 
 ## 옵저버빌리티
-<!-- src:45091b93 -->
+<!-- src:36507038 -->
 
 `ck-orm`은 옵저버빌리티 계층 두 가지를 제공합니다.
 
 - 내장 로깅을 위한 `logger`와 `logLevel`
-- 쿼리 라이프사이클 훅을 위한 `plugins`. OpenTelemetry 트레이싱은 `ck-orm/otel` 플러그인으로 제공됩니다
+- 쿼리 라이프사이클 훅을 위한 `plugins`. OpenTelemetry 트레이싱은 `@ecospec/ck-orm/otel` 플러그인으로 제공됩니다
 
 ### 로거
 
 ```ts
-import type { ClickHouseORMLogger } from "ck-orm";
+import type { ClickHouseORMLogger } from "@ecospec/ck-orm";
 
 const logger: ClickHouseORMLogger = {
   trace(message, fields) {
@@ -2609,7 +2609,7 @@ const db = clickhouseClient({
 
 ### OpenTelemetry 플러그인
 
-`ck-orm/otel`의 `otelTracing()`은 ck-orm이 ClickHouse로 보내는 모든 요청마다 클라이언트 스팬을 하나씩 기록합니다. 별도 진입점에 있으므로 기본 `ck-orm` 진입점은 OpenTelemetry를 import하지 않습니다. 트레이싱을 쓰지 않는 애플리케이션, 브라우저 번들, 엣지 워커에는 이 기능이 아무 부담도 주지 않습니다. `@opentelemetry/api`는 선택적 peer dependency이며 `ck-orm/otel`만 import합니다.
+`@ecospec/ck-orm/otel`의 `otelTracing()`은 ck-orm이 ClickHouse로 보내는 모든 요청마다 클라이언트 스팬을 하나씩 기록합니다. 별도 진입점에 있으므로 기본 `ck-orm` 진입점은 OpenTelemetry를 import하지 않습니다. 트레이싱을 쓰지 않는 애플리케이션, 브라우저 번들, 엣지 워커에는 이 기능이 아무 부담도 주지 않습니다. `@opentelemetry/api`는 선택적 peer dependency이며 `@ecospec/ck-orm/otel`만 import합니다.
 
 #### 설정하기
 
@@ -2653,8 +2653,8 @@ sdk.start();
 그런 다음 클라이언트에 플러그인을 추가하세요.
 
 ```ts
-import { clickhouseClient } from "ck-orm";
-import { otelTracing } from "ck-orm/otel";
+import { clickhouseClient } from "@ecospec/ck-orm";
+import { otelTracing } from "@ecospec/ck-orm/otel";
 
 const db = clickhouseClient({
   databaseUrl: "http://127.0.0.1:8123/telemetry_lab",
@@ -2712,7 +2712,7 @@ ClickHouse는 이 스팬을 `system.opentelemetry_span_log`에 기록할 뿐 내
 플러그인은 `name`과 최대 세 개의 훅을 가진 객체입니다.
 
 ```ts
-import { clickhouseClient, type ClickHouseORMPlugin } from "ck-orm";
+import { clickhouseClient, type ClickHouseORMPlugin } from "@ecospec/ck-orm";
 
 const slowQueries = (thresholdMs: number): ClickHouseORMPlugin => ({
   name: "slow-queries",
@@ -2760,13 +2760,13 @@ const requestSource: ClickHouseORMPlugin = {
 - `ClickHouseORMQueryResultEvent`
 - `ClickHouseORMQueryErrorEvent`
 - `ClickHouseORMQueryStatistics`
-- `ClickHouseORMTracingOptions` (`ck-orm/otel`에서 제공)
+- `ClickHouseORMTracingOptions` (`@ecospec/ck-orm/otel`에서 제공)
 - `ClickHouseORMLogLevel`
 
 내장 이벤트 필드에는 `databaseName`, `serverAddress`, `serverPort`, `requestTimeoutMs`, `statementHash`, `querySummary`, `queryId`, `sessionId`가 포함됩니다. ck-orm이 원시 SQL을 보고 추측하지 않아도 테이블 하나를 식별할 수 있을 때는 `tableName`도 포함됩니다. JSON 결과를 한 번에 받는 쿼리에는 서버가 통계를 반환하면 `serverElapsedMs`, `readRows`, `readBytes`, `resultRows`, `rowsBeforeLimitAtLeast` 같은 ClickHouse 응답 통계도 포함됩니다.
 
 ## 오류 모델
-<!-- src:b4b93db0 -->
+<!-- src:83d6a8eb -->
 
 공개 오류 타입(타입 전용 export):
 
@@ -2802,7 +2802,7 @@ const requestSource: ClickHouseORMPlugin = {
 전체 오류 정보는 서버 로그에 남기고, 애플리케이션 호출자에게는 간단한 공개 오류만 반환하세요:
 
 ```ts
-import { isClickHouseORMError, isDecodeError } from "ck-orm";
+import { isClickHouseORMError, isDecodeError } from "@ecospec/ck-orm";
 
 const toPublicQueryError = (error: unknown) => {
   if (isDecodeError(error)) {

@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
-import type { ClickHouseORMClient } from "ck-orm";
-import { ckSql, clickhouseClient } from "ck-orm";
+import type { ClickHouseORMClient } from "@ecospec/ck-orm";
+import { ckSql, clickhouseClient } from "@ecospec/ck-orm";
 import { run } from "./main";
 
 const databaseUrl = process.env.CLICKHOUSE_EXAMPLES_URL ?? "http://localhost:8123";

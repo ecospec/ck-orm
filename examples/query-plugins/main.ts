@@ -4,8 +4,8 @@
  * A plugin sees every request ck-orm sends to ClickHouse, including the CREATE and DROP of a session temporary table.
  * This one adds a header to each request and logs the statements in the order they ran.
  */
-import type { ClickHouseORMClient, ClickHouseORMPlugin } from "ck-orm";
-import { ckTable, ckType, clickhouseClient, fn } from "ck-orm";
+import type { ClickHouseORMClient, ClickHouseORMPlugin } from "@ecospec/ck-orm";
+import { ckTable, ckType, clickhouseClient, fn } from "@ecospec/ck-orm";
 
 const readings = ckTable("readings", {
   probeId: ckType.string("probe_id"),

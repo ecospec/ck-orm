@@ -8,10 +8,10 @@
 </p>
 
 <p align="center">
-  <a href="https://npmjs.com/package/ck-orm"><img src="https://img.shields.io/npm/v/ck-orm?style=flat-square&labelColor=%23151A1F&color=%23151A1F" alt="npm package"></a>
-  <a href="https://npmjs.com/package/ck-orm"><img src="https://img.shields.io/npm/dm/ck-orm?style=flat-square&labelColor=%23151A1F&color=%23151A1F" alt="monthly downloads"></a>
-  <a href="https://github.com/MunMunMiao/ck-orm/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/MunMunMiao/ck-orm/ci.yml?branch=main&style=flat-square&labelColor=%23151A1F&color=%23151A1F" alt="build status"></a>
-  <a href="https://github.com/MunMunMiao/ck-orm/blob/main/LICENSE"><img src="https://img.shields.io/github/license/MunMunMiao/ck-orm?style=flat-square&labelColor=%23151A1F&color=%23151A1F" alt="license"></a>
+  <a href="https://npmjs.com/package/@ecospec/ck-orm"><img src="https://img.shields.io/npm/v/%40ecospec%2Fck-orm?style=flat-square&labelColor=%23151A1F&color=%23151A1F" alt="npm package"></a>
+  <a href="https://npmjs.com/package/@ecospec/ck-orm"><img src="https://img.shields.io/npm/dm/%40ecospec%2Fck-orm?style=flat-square&labelColor=%23151A1F&color=%23151A1F" alt="monthly downloads"></a>
+  <a href="https://github.com/ecospec/ck-orm/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/ecospec/ck-orm/ci.yml?branch=main&style=flat-square&labelColor=%23151A1F&color=%23151A1F" alt="build status"></a>
+  <a href="https://github.com/ecospec/ck-orm/blob/main/LICENSE"><img src="https://img.shields.io/github/license/ecospec/ck-orm?style=flat-square&labelColor=%23151A1F&color=%23151A1F" alt="license"></a>
 </p>
 
 <p align="center">
@@ -24,23 +24,23 @@ It gives you:
 - a typed query builder for the common path
 - raw SQL when ClickHouse-specific syntax is the better tool
 - session helpers for temporary-table workflows
-- observability through a logger and query lifecycle plugins, with OpenTelemetry tracing in `ck-orm/otel`
+- observability through a logger and query lifecycle plugins, with OpenTelemetry tracing in `@ecospec/ck-orm/otel`
 
 ## Installation
 
 ```bash
-bun add ck-orm
-npm install ck-orm
-pnpm add ck-orm
-yarn add ck-orm
+bun add @ecospec/ck-orm
+npm install @ecospec/ck-orm
+pnpm add @ecospec/ck-orm
+yarn add @ecospec/ck-orm
 ```
 
-ck-orm has no required dependencies. OpenTelemetry tracing is a separate entry point, `ck-orm/otel`, and `@opentelemetry/api` is an optional peer dependency used only by it. The main `ck-orm` entry never imports OpenTelemetry, so an application, browser bundle or edge worker that does not trace installs and bundles none of it. To trace queries, install the API and an SDK, then follow the [OpenTelemetry plugin setup](https://ck-orm.lyz.cloud) in the reference.
+ck-orm has no required dependencies. OpenTelemetry tracing is a separate entry point, `@ecospec/ck-orm/otel`, and `@opentelemetry/api` is an optional peer dependency used only by it. The main `@ecospec/ck-orm` entry never imports OpenTelemetry, so an application, browser bundle or edge worker that does not trace installs and bundles none of it. To trace queries, install the API and an SDK, then follow the [OpenTelemetry plugin setup](https://ck-orm.lyz.cloud) in the reference.
 
 ## Example
 
 ```ts
-import { ck, ckTable, ckType, clickhouseClient, fn } from "ck-orm";
+import { ck, ckTable, ckType, clickhouseClient, fn } from "@ecospec/ck-orm";
 
 const probes = ckTable("probes", {
   probeId: ckType.string("probe_id"),

@@ -243,7 +243,7 @@ const EN: Strings = {
       "otel-tracing": {
         title: "OpenTelemetry tracing",
         summary:
-          "otelTracing() from ck-orm/otel records one span per request. The example starts an OpenTelemetry SDK with an in-memory exporter, then prints the spans, nested under a span of its own.",
+          "otelTracing() from @ecospec/ck-orm/otel records one span per request. The example starts an OpenTelemetry SDK with an in-memory exporter, then prints the spans, nested under a span of its own.",
         notes: "Uses session temporary tables.",
       },
     },

@@ -125,7 +125,7 @@ export default {
       "otel-tracing": {
         title: "OpenTelemetryトレーシング",
         summary:
-          "ck-orm/otelのotelTracing()は、リクエストごとにスパンを1つ記録します。この例ではメモリ内エクスポーターを使ってOpenTelemetry SDKを起動し、スパンを出力します。出力されるスパンは、例自身のスパンの子になっています。",
+          "@ecospec/ck-orm/otelのotelTracing()は、リクエストごとにスパンを1つ記録します。この例ではメモリ内エクスポーターを使ってOpenTelemetry SDKを起動し、スパンを出力します。出力されるスパンは、例自身のスパンの子になっています。",
         notes: "セッション一時テーブルを使用します。",
       },
     },

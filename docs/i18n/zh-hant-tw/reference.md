@@ -1,33 +1,33 @@
 ## 安裝
-<!-- src:e86aaf8a -->
+<!-- src:32b233a3 -->
 
 ```bash [bun]
-bun add ck-orm
+bun add @ecospec/ck-orm
 ```
 
 ```bash [npm]
-npm install ck-orm
+npm install @ecospec/ck-orm
 ```
 
 ```bash [pnpm]
-pnpm add ck-orm
+pnpm add @ecospec/ck-orm
 ```
 
 ```bash [yarn]
-yarn add ck-orm
+yarn add @ecospec/ck-orm
 ```
 
-ck-orm 沒有必要的依賴。OpenTelemetry 追蹤是獨立的進入點 `ck-orm/otel`，`@opentelemetry/api` 是選用的 peer dependency，只有這個進入點會用到。`ck-orm` 的主進入點從不匯入 OpenTelemetry，所以不追蹤的應用程式、瀏覽器打包產物或邊緣 worker 既不用安裝 OpenTelemetry，也不會把它打包進去。要追蹤查詢，請依照 [OpenTelemetry 外掛程式](#opentelemetry-plugin)的設定步驟操作。
+ck-orm 沒有必要的依賴。OpenTelemetry 追蹤是獨立的進入點 `@ecospec/ck-orm/otel`，`@opentelemetry/api` 是選用的 peer dependency，只有這個進入點會用到。`ck-orm` 的主進入點從不匯入 OpenTelemetry，所以不追蹤的應用程式、瀏覽器打包產物或邊緣 worker 既不用安裝 OpenTelemetry，也不會把它打包進去。要追蹤查詢，請依照 [OpenTelemetry 外掛程式](#opentelemetry-plugin)的設定步驟操作。
 
 ## 快速上手
-<!-- src:847057c0 -->
+<!-- src:31118861 -->
 
 下面的範例只用一張資料表，主要流程會比較容易看懂。
 
 ### 1. 定義 schema
 
 ```ts
-import { ckTable, ckType } from "ck-orm";
+import { ckTable, ckType } from "@ecospec/ck-orm";
 
 export const probeTelemetry = ckTable(
   "probe_telemetry",
@@ -58,7 +58,7 @@ export const probeTelemetry = ckTable(
 ### 2. 建立用戶端
 
 ```ts
-import { clickhouseClient } from "ck-orm";
+import { clickhouseClient } from "@ecospec/ck-orm";
 
 export const db = clickhouseClient({
   host: "http://127.0.0.1:8123",
@@ -75,7 +75,7 @@ export const db = clickhouseClient({
 ### 3. 查詢資料
 
 ```ts
-import { ck, fn } from "ck-orm";
+import { ck, fn } from "@ecospec/ck-orm";
 import { db } from "./db";
 import { probeTelemetry } from "./schema";
 
@@ -101,11 +101,11 @@ const rows = await query;
 
 ### 4. 觀察查詢
 
-`plugins` 能介入 ck-orm 送給 ClickHouse 的每個請求。只要有 SDK 在執行，`ck-orm/otel` 的 `otelTracing()` 就會把每個請求變成一個 OpenTelemetry span；設定步驟見 [OpenTelemetry 外掛程式](#opentelemetry-plugin)，自己寫 hook 則見[撰寫外掛程式](#writing-plugins)。
+`plugins` 能介入 ck-orm 送給 ClickHouse 的每個請求。只要有 SDK 在執行，`@ecospec/ck-orm/otel` 的 `otelTracing()` 就會把每個請求變成一個 OpenTelemetry span；設定步驟見 [OpenTelemetry 外掛程式](#opentelemetry-plugin)，自己寫 hook 則見[撰寫外掛程式](#writing-plugins)。
 
 ```ts
-import { clickhouseClient } from "ck-orm";
-import { otelTracing } from "ck-orm/otel";
+import { clickhouseClient } from "@ecospec/ck-orm";
+import { otelTracing } from "@ecospec/ck-orm/otel";
 
 export const db = clickhouseClient({
   host: "http://127.0.0.1:8123",
@@ -120,7 +120,7 @@ export const db = clickhouseClient({
 [範例頁面](https://ck-orm.lyz.cloud/examples/) 會展示可執行的查詢，並列出每個查詢實際傳給 ClickHouse 的完整 SQL。每個範例都是 [`examples/`](../examples) 中的專案，也有各自的測試。ClickHouse 的可執行測試放在 [`e2e/`](../e2e)，其中 [`e2e/scenarios.ts`](../e2e/scenarios.ts) 放了貼近正式環境的情境 schema。
 
 ## 心智模型
-<!-- src:a6fa96d2 -->
+<!-- src:7cd2e3b0 -->
 
 使用 `ck-orm` 時，記得把下面這些界線分清楚：
 
@@ -132,14 +132,14 @@ export const db = clickhouseClient({
 - `clickhouseClient(...)` 負責資料庫連線
 - 建構器查詢是預設方式；遇到 ClickHouse 專用運算式時，也可以使用原始 SQL
 - `runInSession()` 是 ClickHouse 的工作階段輔助工具，不是交易
-- `plugins` 可觀察 ck-orm 送出的每個請求；追蹤是需要自行加入的 `ck-orm/otel` 外掛程式，不在主進入點裡
+- `plugins` 可觀察 ck-orm 送出的每個請求；追蹤是需要自行加入的 `@ecospec/ck-orm/otel` 外掛程式，不在主進入點裡
 - `leftJoin()` 和 `asofLeftJoin()` 預設採用 SQL 風格的 NULL 語意
 - 數值很大或風險較高的結果會採保守方式解碼，不會默默強制轉型
 
 `ck-orm` 專注在有型別的 ClickHouse 存取：資料表定義、查詢組合、寫入輔助工具、工作階段輔助工具和可觀察性。`createTable()`、`createMaterializedView()` 和 `dropTable()` 各自執行一條 DDL 陳述式；schema 遷移（比較 schema、`ALTER`、版本控管）仍由應用程式採用的遷移工具負責。
 
 ## Schema DSL 用法
-<!-- src:5149bff0 -->
+<!-- src:6f723d59 -->
 
 ### `ckTable()`
 
@@ -148,7 +148,7 @@ export const db = clickhouseClient({
 本節的範例都假設已匯入以下內容：
 
 ```ts
-import { ckTable, ckType, ckSql } from "ck-orm";
+import { ckTable, ckType, ckSql } from "@ecospec/ck-orm";
 ```
 
 ```ts
@@ -262,7 +262,7 @@ const ingestVersion: TelemetryInsert["ingestVersion"] = "1";
 - `InferInsertSchema<TSchema>`
 
 ```ts
-import type { InferInsertModel, InferSelectModel, InferSelectSchema } from "ck-orm";
+import type { InferInsertModel, InferSelectModel, InferSelectSchema } from "@ecospec/ck-orm";
 
 type TelemetryRow = InferSelectModel<typeof probeTelemetry>;
 type TelemetryInsert = InferInsertModel<typeof probeTelemetry>;
@@ -281,7 +281,7 @@ type TelemetryRows = InferSelectSchema<typeof telemetryTables>;
 每個欄位建構器都提供可鏈式的 `$type<T>()` 方法，它會覆寫欄位的 TypeScript 型別，但不改變任何執行階段行為。如果預設推斷出的型別在你的領域裡太寬，就可以用它把型別收窄：
 
 ```ts
-import { ckTable, ckType } from "ck-orm";
+import { ckTable, ckType } from "@ecospec/ck-orm";
 
 type UserId = number & { readonly __brand: "UserId" };
 
@@ -407,7 +407,7 @@ ck-orm 支援 ClickHouse 24.x 以上的 **新版 JSON 資料型別**（[文件](
 最簡單的寫法和其他 ck-orm 欄位工廠一樣：
 
 ```ts
-import { ckTable, ckType } from "ck-orm";
+import { ckTable, ckType } from "@ecospec/ck-orm";
 
 const auditLogs = ckTable("audit_logs", {
   id: ckType.uint64(),
@@ -496,7 +496,7 @@ ckType.json("payload", { typeHints: { user_id: ckType.uint64() } })
 > `col.path(P)` 的靜態型別固定是 `PathValue<T, P>`；它由泛型 `T` 推得，不是由 `typeHints` 決定。`typeHints` 只會改變執行階段解碼器；靜態型別和 typeHint 要手動保持同步（上一節說明了 `uint64 → string` 的不失真策略）。如果兩者不一致，改用 `castPath(P, ckType.X())`；它的回傳型別由轉型用欄位提供。
 
 ```ts
-import { gt } from "ck-orm";
+import { gt } from "@ecospec/ck-orm";
 
 const recentVip = await db
   .select({
@@ -541,7 +541,7 @@ await db.select({ a: col.path("a") }).from(validated).execute();
 如果路徑字串在執行階段才建立（或要讀取 `T` 中沒宣告的路徑），就使用 `fn.*` 命名空間：
 
 ```ts
-import { fn } from "ck-orm";
+import { fn } from "@ecospec/ck-orm";
 
 const userPath = userInput as string;
 await db.select({
@@ -600,7 +600,7 @@ await db.insert(auditLogs).values({ id: "1" }); // payload filled by CH DEFAULT
 當同一張資料表需要在查詢中出現多次時，就使用 `ckAlias()`。
 
 ```ts
-import { fn, ck, ckAlias } from "ck-orm";
+import { fn, ck, ckAlias } from "@ecospec/ck-orm";
 
 const telemetry = ckAlias(probeTelemetry, "telemetry");
 ```
@@ -737,7 +737,7 @@ ckType.qbit("embedding", ckType.float32(), { dimensions: 8 });
 新增資料列時，推斷出的資料形狀與 `typeof table.$inferInsert` 相同；不過呼叫 `insert(table).values(...)` 時，有 ClickHouse 預設值或產生的運算式的欄位可以省略。產生的 `INSERT` 欄位清單一定不含 `MATERIALIZED` 和 `ALIAS` 欄位；明確傳入時會直接拒絕。
 
 ## 用戶端設定
-<!-- src:d9be8df3 -->
+<!-- src:9040a026 -->
 
 用 `clickhouseClient()` 建立用戶端：
 
@@ -814,7 +814,7 @@ const db = clickhouseClient({
 | `session_max_concurrent_requests` | 這個用戶端內同一 `session_id` 最多可同時處理的請求數（預設 `1`） |
 | `compression.response` | 預設 `false` 時，串流請求會送出 `enable_http_compression = 0`，讓資料列依 ClickHouse 產出的進度逐批抵達。非串流請求則保留伺服器預設值（ClickHouse 26.3 以上版本在用戶端接受壓縮時會壓縮回應）。`true` 會壓縮每個回應；遇到稀疏串流時，可能要等壓縮區塊填滿才會送出來。 |
 | `logger` / `logLevel` | 記錄器整合 |
-| `plugins` | 查詢生命週期外掛程式，例如來自 `ck-orm/otel` 的 `otelTracing()` |
+| `plugins` | 查詢生命週期外掛程式，例如來自 `@ecospec/ck-orm/otel` 的 `otelTracing()` |
 
 工作階段生命週期控制刻意限定在請求範圍。把 `session_timeout` 傳給單一查詢或 `runInSession(...)`。要延續既有 `session_id` 時才使用 `session_check`；建立全新工作階段時不要用。
 `session_max_concurrent_requests` 的作用不同：它是用戶端層級的保護，會限制目標為同一 `session_id` 的重疊請求。
@@ -830,7 +830,7 @@ ClickHouse 的實際工作階段仍由伺服器鎖定，所以把 `session_max_c
 官方設定鍵有 TypeScript 自動補全；其他設定鍵仍然有效，可用於較新的 ClickHouse 版本或部署專屬設定：
 
 ```ts
-import { clickhouseClient, type ClickHouseSettings } from "ck-orm";
+import { clickhouseClient, type ClickHouseSettings } from "@ecospec/ck-orm";
 
 const labSettings: ClickHouseSettings = {
   allow_experimental_correlated_subqueries: 1,
@@ -861,7 +861,7 @@ ck-orm 會在每個請求強制套用一組固定的傳輸契約設定：`http_w
 - 如果沒有提供認證資訊，預設使用者是 `default`，密碼為空字串
 
 ## 查詢建構器
-<!-- src:fc28245d -->
+<!-- src:91d1eda3 -->
 
 下面的程式碼片段假設 `db`、`probeTelemetry`，以及片段中用到的輔助工具，都已從 `ck-orm` 匯入。
 
@@ -892,7 +892,7 @@ const rows = await db.select().from(probeTelemetry).limit(10);
 ### `from()`、`innerJoin()`、`leftJoin()`
 
 ```ts
-import { ckAlias, ck } from "ck-orm";
+import { ckAlias, ck } from "@ecospec/ck-orm";
 
 const telemetry = ckAlias(probeTelemetry, "telemetry");
 const matchedTelemetry = ckAlias(probeTelemetry, "matched_telemetry");
@@ -915,7 +915,7 @@ const rows = await db
 `asofJoin()` 和 `asofLeftJoin()` 會渲染 ClickHouse 的 `ASOF JOIN` 與 `LEFT ASOF JOIN`。對左側的每一資料列，它們只聯結右側值最接近的那一筆資料列，而不是每一筆符合的結果。條件用 `ck.and(...)` 組合一個或多個相等條件，以及左右欄位之間恰好一個 `ck.gt`、`ck.gte`、`ck.lt` 或 `ck.lte`：
 
 ```ts
-import { ck, ckTable, ckType } from "ck-orm";
+import { ck, ckTable, ckType } from "@ecospec/ck-orm";
 
 const trades = ckTable("trades", {
   tradeId: ckType.uint32("trade_id"),
@@ -989,7 +989,7 @@ const rows = await db
 `.where(...predicates)` 是接受可變參數的 `AND` 入口。它會略過 `undefined` 述詞物件，所以你可以直接傳入多個述詞，也可以用 `ck.and(...)` 和 `ck.or(...)` 建立群組述詞。
 
 ```ts
-import { ck } from "ck-orm";
+import { ck } from "@ecospec/ck-orm";
 
 const query = db
   .select({
@@ -1009,7 +1009,7 @@ const query = db
 `ck.and(...)` 會略過 `undefined`，所以動態篩選條件可以直接組在程式碼裡：
 
 ```ts
-import { ck } from "ck-orm";
+import { ck } from "@ecospec/ck-orm";
 
 const query = db
   .select({
@@ -1059,7 +1059,7 @@ ck.or(
 如果要在執行階段組出較大的篩選條件，建議使用 `Predicate[]` 搭配接受可變參數的 `.where(...predicates)`：
 
 ```ts
-import { ck, type Predicate } from "ck-orm";
+import { ck, type Predicate } from "@ecospec/ck-orm";
 
 const predicates: Predicate[] = [];
 
@@ -1095,7 +1095,7 @@ const query = db
 字面文字搜尋範例：
 
 ```ts
-import { ck } from "ck-orm";
+import { ck } from "@ecospec/ck-orm";
 
 const rows = await db
   .select({
@@ -1108,7 +1108,7 @@ const rows = await db
 進階模式範例：
 
 ```ts
-import { ck } from "ck-orm";
+import { ck } from "@ecospec/ck-orm";
 
 const rows = await db
   .select({
@@ -1121,7 +1121,7 @@ const rows = await db
 ### `groupBy()`、`having()`、`orderBy()`、`limit()`、`offset()`
 
 ```ts
-import { ck, fn } from "ck-orm";
+import { ck, fn } from "@ecospec/ck-orm";
 
 const totalSignalStrength = fn.sum(probeTelemetry.signalStrength).as(
   "total_signal_strength",
@@ -1167,7 +1167,7 @@ const query = db.select().from(probeTelemetry).final();
 使用 ClickHouse 的 `LIMIT ... BY ...`：
 
 ```ts
-import { ck } from "ck-orm";
+import { ck } from "@ecospec/ck-orm";
 
 const query = db
   .select({
@@ -1337,7 +1337,7 @@ await db
 建立 CTE 時使用 `$with()` 和 `with()`：
 
 ```ts
-import { ck, fn } from "ck-orm";
+import { ck, fn } from "@ecospec/ck-orm";
 
 const rankedProbes = db.$with("ranked_probes").as(
   db
@@ -1367,7 +1367,7 @@ const rows = await db
 使用 `db.count(source, ...predicates)` 這個 Drizzle 風格的計數輔助工具。它的述詞語意與 `.where(...predicates)` 相同：多個述詞會用 `AND` 組合，`undefined` 述詞物件會略過。`ck.eq(...)` 等輔助工具內部的值若是 `undefined`，仍會拋出錯誤。
 
 ```ts
-import { ck } from "ck-orm";
+import { ck } from "@ecospec/ck-orm";
 
 const total = await db.count(
   probeTelemetry,
@@ -1541,14 +1541,14 @@ await db.insertJsonEachRow("tmp_scope", [
 `insertJsonEachRow("table_name", rows)` 只傳入資料表名稱時沒有欄位型別，因此 `Date` 會以帶 `Z` 的 ISO 8601 送出，ck-orm 也會為該請求設定 `date_time_input_format = best_effort`。透過 schema 資料表物件傳入時，資料列中不在 schema 裡的鍵也適用相同規則：ck-orm 會原封不動地傳遞它們，所以其中的 `Date` 在呼叫時需要加上 `clickhouse_settings: { date_time_input_format: "best_effort" }`。在 ClickHouse 25.8 上，`best_effort` 解析器會誤讀帶秒以下小數位的 1970 年以前時點，也會拒絕 `12:34:56` 這類 `Time` 字串；使用帶 schema 型別資訊的欄位可以避開這兩個問題。
 
 ## 原始 SQL
-<!-- src:f47b381e -->
+<!-- src:9de9d035 -->
 
 `ck-orm` 有自己的 SQL 範本 API。如果建構器寫法反而不如你本來就想寫的 SQL 直接，就用它。
 
 ### `` ckSql`...` ``
 
 ```ts
-import { ckSql, fn } from "ck-orm";
+import { ckSql, fn } from "@ecospec/ck-orm";
 
 const rows = await db.execute(ckSql`
   select
@@ -1563,7 +1563,7 @@ const rows = await db.execute(ckSql`
 ### `ckSql.join()` 與 `ckSql.identifier()`
 
 ```ts
-import { ckSql } from "ck-orm";
+import { ckSql } from "@ecospec/ck-orm";
 
 const fields = ckSql.join(
   [ckSql.identifier("probe_id"), ckSql.identifier("signal_strength")],
@@ -1578,7 +1578,7 @@ const rows = await db.execute(
 ### 使用 `query_params` 的原始 SQL
 
 ```ts
-import { ckSql } from "ck-orm";
+import { ckSql } from "@ecospec/ck-orm";
 
 const rows = await db.execute(
   ckSql`select probe_id, signal_strength from probe_telemetry where probe_id = {probe_id:String} limit {limit:Int64}`,
@@ -1619,7 +1619,7 @@ const rows = await db.execute(
 用 `ck.expr()` 把 SQL 片段包裝成可重用的 `Selection`：
 
 ```ts
-import { ck, ckSql } from "ck-orm";
+import { ck, ckSql } from "@ecospec/ck-orm";
 
 const query = db.select({
   constantOne: ck.expr(ckSql`1`).as("constant_one"),
@@ -1658,7 +1658,7 @@ for await (const row of db.stream(ckSql`select 1`, {
 ### 運算式中的 Decimal 精確度
 
 ```ts
-import { ckSql, ckTable, ckType, fn } from "ck-orm";
+import { ckSql, ckTable, ckType, fn } from "@ecospec/ck-orm";
 
 const measurementLog = ckTable("measurement_log", {
   value: ckType.decimal({ precision: 18, scale: 5 }),
@@ -1687,12 +1687,12 @@ db.insert(measurementLog).values({ value: new Decimal("1.23") as never }); // �
 ```
 
 ## 視窗運算式
-<!-- src:6d0b3f76 -->
+<!-- src:41a3fe6a -->
 
 用 `fn.over(...)` 包裝 `fn.*` 函式運算式。選用的設定物件中，`partitionBy` 只接受建構器選取，`orderBy` 只接受一般的 `ck.asc(...)` / `ck.desc(...)` 值：
 
 ```ts
-import { ck, ckTable, ckType, fn } from "ck-orm";
+import { ck, ckTable, ckType, fn } from "@ecospec/ck-orm";
 
 const events = ckTable("events", {
   id: ckType.int32(),
@@ -1725,7 +1725,7 @@ const rows = await db
 `fn.rowNumber()` 預設透過 `toFloat64` 產生不安全的 `Selection<number>`。若要精確的 `Selection<string>`，請在 `fn.over(...)` 前呼叫 `.toSafe()`；若要原生 `UInt64` 傳輸資料形狀（`Selection<number | string>`），請呼叫 `.toMixed()`；`.toUnsafe()` 是明確的預設值。建構器刻意不加入 JavaScript 安全整數檢查：ClickHouse 的 `toFloat64` 轉換可能把高於 `Number.MAX_SAFE_INTEGER` 的值四捨五入；`.toSafe()` 會保留精確的十進位字串，`.toMixed()` 會保留驅動程式的原生結果資料形狀。Decimal 彙總會保留原本的字串解碼器，並編譯成 `CAST(sum(...) OVER (...) AS Decimal(...))`，所以 `OVER` 會留在彙總內，而不是放在轉型外側。`fn.over` 刻意不接受未包裝的欄位或原始 SQL 片段；第一版介面只涵蓋 `PARTITION BY` 與 `ORDER BY`。視窗框架、具名視窗或其他 ClickHouse 專用子句請使用 `ckSql`。
 
 ## 函式與資料表函式
-<!-- src:1e16409b -->
+<!-- src:c07edda6 -->
 
 ### `fn`
 
@@ -1811,7 +1811,7 @@ const usDate = fn.replaceRegexpAll(
 `fn.tuple()` 會保留每個項目的型別。單一值的 `groupArray` 形式會保留該 tuple 型別和解碼器，單一引數的 `fn.arrayReverseSort()` 也會保留相同的陣列項目型別：
 
 ```ts
-import { ckTable, ckType, fn } from "ck-orm";
+import { ckTable, ckType, fn } from "@ecospec/ck-orm";
 
 const historyOrder = ckTable("history_order", {
   closedAt: ckType.dateTime64({ precision: 3 }),
@@ -1940,7 +1940,7 @@ const items = fn.arrayReverseSort(fn.withParams("groupArray", [21], pageRow));
 下面的 JSON 和陣列片段假設虛構的 `probeTelemetry` schema 還有 `metadata: JSON` 和 `tags: Array(String)` 欄位。
 
 ```ts
-import { ckType, ck, fn } from "ck-orm";
+import { ckType, ck, fn } from "@ecospec/ck-orm";
 
 const alertCodes = fn.jsonExtract(
   probeTelemetry.metadata,
@@ -1982,7 +1982,7 @@ const secondSampleId = fn.jsonExtract(
 高階陣列函式遵循 ClickHouse 的參數順序。lambda 要用 `ckSql`，把外部 schema 欄位插值進去；lambda 區域變數則直接寫成 SQL 名稱。對於元素資料形狀由 lambda 決定的函式（例如 `fn.arrayMap(...)`、`fn.arrayFilter(...)` 和 `fn.range(...)`），預設會回傳 `Selection<unknown[]>`；如果查詢需要更精確的解碼元素型別，請串接 `.mapWith(...)`。
 
 ```ts
-import { ck, ckSql, fn, type Predicate, type Selection } from "ck-orm";
+import { ck, ckSql, fn, type Predicate, type Selection } from "@ecospec/ck-orm";
 
 const buildRangePredicate = (params: {
   timeColumn: Selection<Date>;
@@ -2011,7 +2011,7 @@ const buildRangePredicate = (params: {
 `fn.arrayJoin(array)` 對應 ClickHouse `arrayJoin`，會把一筆輸入資料列展開成每個陣列元素各一列。兩個陣列如果必須保持位置配對，請搭配 `fn.arrayZip(...)` 和 `fn.tupleElement(...)`：
 
 ```ts
-import { ck, fn } from "ck-orm";
+import { ck, fn } from "@ecospec/ck-orm";
 
 const sampleIds = ["900001", "900002"];
 const probeIds = ["probe_alpha", "probe_beta"];
@@ -2089,7 +2089,7 @@ const right = ck.inArray(
 陣列輔助工具會回傳有型別的 `Selection` 值，所以可以組合進投影、篩選、分組和聯結：
 
 ```ts
-import { ck, fn } from "ck-orm";
+import { ck, fn } from "@ecospec/ck-orm";
 
 const query = db
   .select({
@@ -2110,7 +2110,7 @@ const query = db
 `fn.count()`、`fn.countIf(predicate)` 和 `fn.uniqExact(expression)` 是 `db.count(...)` 對應的彙總版本，三種模式也相同；當計數出現在查詢中段（`select`、`having`、GROUP BY、子查詢），而不是頂層純量時，就很適合使用它們。它們共用相同的 SQL 包裝器和解碼器，因此選擇模式時的取捨也相同：
 
 ```ts
-import { ck, fn } from "ck-orm";
+import { ck, fn } from "@ecospec/ck-orm";
 
 const summary = db
   .select({
@@ -2144,7 +2144,7 @@ const summary = db
 ### `fn.table`
 
 ```ts
-import { fn } from "ck-orm";
+import { fn } from "@ecospec/ck-orm";
 
 const numbers = fn.table.call("numbers", 10).as("n");
 
@@ -2156,7 +2156,7 @@ const query = db
 ```
 
 ## 資料表與具體化檢視
-<!-- src:03694c38 -->
+<!-- src:2125fd7f -->
 
 `createTable()`、`createMaterializedView()` 和 `dropTable()` 各自送出一條由 schema 物件產生的 DDL 陳述式。它們不比較 schema、不執行 `ALTER`，也不記錄版本；既有資料表的遷移留在遷移工具裡。客戶端和工作階段上都可以呼叫。它們建立的資料表和檢視是持久的，`runInSession()` 不會刪除它們。
 
@@ -2165,7 +2165,7 @@ const query = db
 `createTable(table, options?)` 送出由 `ckTable(...)` 定義渲染出的 `CREATE TABLE` 陳述式：先是帶有 DDL 中繼資料的欄位，然後是 `ENGINE`、`PARTITION BY`、`PRIMARY KEY`、`ORDER BY`、`SAMPLE BY`、`TTL`、`SETTINGS` 和 `COMMENT`。
 
 ```ts
-import { ckTable, ckType } from "ck-orm";
+import { ckTable, ckType } from "@ecospec/ck-orm";
 
 const usageEvents = ckTable(
   "usage_events",
@@ -2194,7 +2194,7 @@ await db.createTable(usageEvents);
 `createMaterializedView(name, { to, as, mode? })` 建立一個由插入觸發的具體化檢視，寫入既有資料表 `to`。`as` 是 `select()` 建構器，規則與 `insert(to).fromSelect(...)` 相同：必須投影 `to` 的每一個必要欄位；未知鍵或型別不符是 TypeScript 錯誤。
 
 ```ts
-import { ckTable, ckType, fn } from "ck-orm";
+import { ckTable, ckType, fn } from "@ecospec/ck-orm";
 
 const usageMinutes = ckTable(
   "usage_minutes",
@@ -2251,7 +2251,7 @@ await db.dropTable(usageMinutes, { ifExists: true, sync: true });
 - 來自 `ckAlias(...)` 的別名資料表會被拒絕，也不會渲染 `ON CLUSTER`；在叢集上，使用遷移工具，或用 `ckSql` 配合 `command()`
 
 ## 工作階段與暫存資料表
-<!-- src:8f031227 -->
+<!-- src:76d4d39e -->
 
 ClickHouse 不提供傳統交易。針對特定範圍的分析和大量篩選，通常適合使用繫結到工作階段的暫存資料表。
 
@@ -2265,7 +2265,7 @@ ClickHouse 不提供傳統交易。針對特定範圍的分析和大量篩選，
 ### `runInSession()`
 
 ```ts
-import { ckTable, ckType, ckSql } from "ck-orm";
+import { ckTable, ckType, ckSql } from "@ecospec/ck-orm";
 
 const tmpScope = ckTable("tmp_scope", {
   probe_id: ckType.string(),
@@ -2360,7 +2360,7 @@ await db.runInSession(async (session) => {
 - 只有在你明確想移除本機端的背壓，而且能接受 `SESSION_IS_LOCKED` 時，才調高 `session_max_concurrent_requests`
 
 ## 執行階段方法
-<!-- src:2eb8221a -->
+<!-- src:a5098c88 -->
 
 除了建構器，用戶端也提供低階的執行階段方法。
 
@@ -2469,7 +2469,7 @@ await db.runInSession(
 多數應用程式直接使用建構器就好。只有在要整合另一個已經產生 `CompiledQuery` 的層時，才使用 `executeCompiled()` 和 `iteratorCompiled()`。
 
 ```ts
-import { ck, type CompiledQuery } from "ck-orm";
+import { ck, type CompiledQuery } from "@ecospec/ck-orm";
 
 const oneQuery = {
   kind: "compiled-query",
@@ -2501,17 +2501,17 @@ await db.replicasStatus();
 ```
 
 ## 可觀察性
-<!-- src:45091b93 -->
+<!-- src:36507038 -->
 
 `ck-orm` 提供兩層可觀察性功能：
 
 - `logger` 和 `logLevel`：內建記錄
-- `plugins`：查詢生命週期 hook；OpenTelemetry 追蹤以 `ck-orm/otel` 外掛程式的形式提供
+- `plugins`：查詢生命週期 hook；OpenTelemetry 追蹤以 `@ecospec/ck-orm/otel` 外掛程式的形式提供
 
 ### 記錄器
 
 ```ts
-import type { ClickHouseORMLogger } from "ck-orm";
+import type { ClickHouseORMLogger } from "@ecospec/ck-orm";
 
 const logger: ClickHouseORMLogger = {
   trace(message, fields) {
@@ -2540,7 +2540,7 @@ const db = clickhouseClient({
 
 ### OpenTelemetry 外掛程式
 
-`ck-orm/otel` 的 `otelTracing()` 會為 ck-orm 送給 ClickHouse 的每個請求記錄一個用戶端 span（跨度）。它放在獨立的進入點：`ck-orm` 的主進入點從不匯入 OpenTelemetry，所以不追蹤的應用程式、瀏覽器打包產物和邊緣 worker 不會多出任何成本。`@opentelemetry/api` 是選用的 peer dependency，只有 `ck-orm/otel` 會匯入它。
+`@ecospec/ck-orm/otel` 的 `otelTracing()` 會為 ck-orm 送給 ClickHouse 的每個請求記錄一個用戶端 span（跨度）。它放在獨立的進入點：`ck-orm` 的主進入點從不匯入 OpenTelemetry，所以不追蹤的應用程式、瀏覽器打包產物和邊緣 worker 不會多出任何成本。`@opentelemetry/api` 是選用的 peer dependency，只有 `@ecospec/ck-orm/otel` 會匯入它。
 
 #### 設定步驟
 
@@ -2584,8 +2584,8 @@ sdk.start();
 接著把外掛程式加到用戶端：
 
 ```ts
-import { clickhouseClient } from "ck-orm";
-import { otelTracing } from "ck-orm/otel";
+import { clickhouseClient } from "@ecospec/ck-orm";
+import { otelTracing } from "@ecospec/ck-orm/otel";
 
 const db = clickhouseClient({
   databaseUrl: "http://127.0.0.1:8123/telemetry_lab",
@@ -2643,7 +2643,7 @@ ClickHouse 會把這些 span 寫入 `system.opentelemetry_span_log`，不會匯�
 外掛程式是一個物件，包含 `name` 和最多三個 hook：
 
 ```ts
-import { clickhouseClient, type ClickHouseORMPlugin } from "ck-orm";
+import { clickhouseClient, type ClickHouseORMPlugin } from "@ecospec/ck-orm";
 
 const slowQueries = (thresholdMs: number): ClickHouseORMPlugin => ({
   name: "slow-queries",
@@ -2691,13 +2691,13 @@ const requestSource: ClickHouseORMPlugin = {
 - `ClickHouseORMQueryResultEvent`
 - `ClickHouseORMQueryErrorEvent`
 - `ClickHouseORMQueryStatistics`
-- `ClickHouseORMTracingOptions`（來自 `ck-orm/otel`）
+- `ClickHouseORMTracingOptions`（來自 `@ecospec/ck-orm/otel`）
 - `ClickHouseORMLogLevel`
 
 內建事件欄位包含 `databaseName`、`serverAddress`、`serverPort`、`requestTimeoutMs`、`statementHash`、`querySummary`、`queryId`、`sessionId`；如果 ck-orm 能在不猜測原始 SQL 的情況下辨識出單一資料表，也會包含 `tableName`。非串流 JSON 查詢在伺服器回傳統計資料時，還會包含 ClickHouse 回應統計：`serverElapsedMs`、`readRows`、`readBytes`、`resultRows` 和 `rowsBeforeLimitAtLeast`。
 
 ## 錯誤模型
-<!-- src:b4b93db0 -->
+<!-- src:83d6a8eb -->
 
 公開的錯誤型別（只匯出型別）：
 
@@ -2733,7 +2733,7 @@ const requestSource: ClickHouseORMPlugin = {
 伺服器端記錄時要保留完整錯誤脈絡，再回傳精簡的公開錯誤給應用程式呼叫端：
 
 ```ts
-import { isClickHouseORMError, isDecodeError } from "ck-orm";
+import { isClickHouseORMError, isDecodeError } from "@ecospec/ck-orm";
 
 const toPublicQueryError = (error: unknown) => {
   if (isDecodeError(error)) {

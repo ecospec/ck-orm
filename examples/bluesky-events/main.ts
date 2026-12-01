@@ -5,8 +5,8 @@
  * https://github.com/ClickHouse/JSONBench
  * The events below are a small synthetic sample, not the benchmark dataset.
  */
-import type { ClickHouseORMClient } from "ck-orm";
-import { ck, ckTable, ckType, clickhouseClient, fn } from "ck-orm";
+import type { ClickHouseORMClient } from "@ecospec/ck-orm";
+import { ck, ckTable, ckType, clickhouseClient, fn } from "@ecospec/ck-orm";
 
 type BlueskyRecord = { text?: string; langs?: string[]; subject?: string };
 

@@ -391,7 +391,7 @@ const Layout = ({
                 <LlmsMark />
               </a>
               <a
-                href="https://www.npmjs.com/package/ck-orm"
+                href="https://www.npmjs.com/package/@ecospec/ck-orm"
                 className={`hidden sm:grid ${ICON_LINK}`}
                 aria-label="npm"
                 {...EXTERNAL_LINK}

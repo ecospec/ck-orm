@@ -13,7 +13,7 @@
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
     "bun-plugin-tailwind": "^0.1.2",
-    "ck-orm": "file:..",
+    "@ecospec/ck-orm": "file:..",
     "react": "^19.3.0",
     "react-dom": "^19.3.0",
     "shiki": "^4.5.0",

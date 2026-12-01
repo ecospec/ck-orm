@@ -223,7 +223,7 @@
 | tracer provider | tracer provider | 是 | inferred（OpenTelemetry 中文 traces 页面 https://opentelemetry.io/zh/docs/concepts/signals/traces/ 有“Tracer 提供者”，但 JS 页面用法不一致；它也是 API 标识符 `TracerProvider`） | 保留英文，不译为“提供者”。 |
 | Collector | Collector | 是 | attested（https://opentelemetry.io/zh/docs/concepts/glossary/ 说明 Collector 首字母大写，不翻译） | 作为产品名保留。 |
 | SDK | SDK | 是 | inferred（缩写词；调研确认 OpenTelemetry 中文文档保留 SDK 不译） | 按共享规则的缩写词政策保留。 |
-| entry point | 入口 | 否 | attested（“入口点”：https://cn.vitejs.dev/guide/build ；“包入口点”：https://nodejs.cn/api/packages.html，社区翻译） | 正文用简写“入口”：`ck-orm/otel` 是单独的入口，`ck-orm` 是主入口。 |
+| entry point | 入口 | 否 | attested（“入口点”：https://cn.vitejs.dev/guide/build ；“包入口点”：https://nodejs.cn/api/packages.html，社区翻译） | 正文用简写“入口”：`@ecospec/ck-orm/otel` 是单独的入口，`ck-orm` 是主入口。 |
 | bundle | 打包产物 | 否 | attested（https://cn.vuejs.org/guide/best-practices/performance 写“JavaScript 打包产物”） | 名词写“打包产物”；动词写“打包”。 |
 | set up (heading) | 设置 | 否 | attested（OpenTelemetry 中文 JS 页面使用“设置”，如 Collector 设置：https://opentelemetry.io/zh/docs/languages/js/） | 指“设置步骤”的小节标题和“请按……设置”；不写“搭建”“配置”。 |
 | opt-in | 按需启用 | 否 | unverified（Microsoft 简体中文用“主动选择加入”，属于界面字符串语域，未采用；待母语开发者确认） | 描述默认关闭、需要时才打开的功能。 |
@@ -326,11 +326,11 @@
 - 数据库连接挂在 `clickhouseClient(...)` 上。
 - 默认走查询构建器；需要 ClickHouse 专用表达式时，再用原始 SQL。
 - `runInSession()` 是 ClickHouse 的会话辅助函数，不是事务。
-- `plugins` 观察 ck-orm 发出的每个请求；追踪是按需启用的 `ck-orm/otel` 插件，不在主入口里。
+- `plugins` 观察 ck-orm 发出的每个请求；追踪是按需启用的 `@ecospec/ck-orm/otel` 插件，不在主入口里。
 - `leftJoin()` 和 `asofLeftJoin()` 默认使用 SQL 风格的 NULL 语义。
 - 大数或高风险数值结果要谨慎解码，不要静默强制转换。
 
-ck-orm 没有必需依赖。OpenTelemetry 追踪是单独的入口 `ck-orm/otel`，`@opentelemetry/api` 是可选的对等依赖项，只有这个入口会用到它。`ck-orm` 主入口从不导入 OpenTelemetry，所以不做追踪的应用、浏览器端的打包产物和边缘 worker 既不用安装它，也不会把它打包进去。要追踪查询，请按[OpenTelemetry 插件](#opentelemetry-plugin)里的步骤设置。
+ck-orm 没有必需依赖。OpenTelemetry 追踪是单独的入口 `@ecospec/ck-orm/otel`，`@opentelemetry/api` 是可选的对等依赖项，只有这个入口会用到它。`ck-orm` 主入口从不导入 OpenTelemetry，所以不做追踪的应用、浏览器端的打包产物和边缘 worker 既不用安装它，也不会把它打包进去。要追踪查询，请按[OpenTelemetry 插件](#opentelemetry-plugin)里的步骤设置。
 
 ### 9. 参考来源与证据边界
 

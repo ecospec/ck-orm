@@ -3,8 +3,8 @@
  *
  * Values are sent as typed query parameters, never spliced into SQL. `ck.contains` also escapes `%` and `_`, so `"alpha%"` matches literally.
  */
-import type { ClickHouseORMClient } from "ck-orm";
-import { ck, ckTable, ckType, clickhouseClient } from "ck-orm";
+import type { ClickHouseORMClient } from "@ecospec/ck-orm";
+import { ck, ckTable, ckType, clickhouseClient } from "@ecospec/ck-orm";
 
 const probes = ckTable("probes", {
   probeId: ckType.string("probe_id"),

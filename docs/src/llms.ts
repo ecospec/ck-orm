@@ -91,7 +91,7 @@ export const buildLlmsFiles = (input: {
     "## Optional",
     [
       `- [Complete reference](${siteUrl}/llms-full.txt): Every section above in one file.`,
-      `- [Type declarations](https://cdn.jsdelivr.net/npm/ck-orm@${version}/index.d.ts): Bundled \`.d.ts\` with the exact signature of every public export.`,
+      `- [Type declarations](https://cdn.jsdelivr.net/npm/@ecospec/ck-orm@${version}/index.d.ts): Bundled \`.d.ts\` with the exact signature of every public export.`,
       `- [End-to-end tests](${repoUrl}/tree/main/e2e): Runnable scenarios against a real ClickHouse server.`,
     ].join("\n"),
   ].filter(Boolean);

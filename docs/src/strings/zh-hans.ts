@@ -121,7 +121,7 @@ export default {
       "otel-tracing": {
         title: "OpenTelemetry 追踪",
         summary:
-          "ck-orm/otel 提供的 otelTracing() 为每个请求记录一个 span。示例先用内存导出器启动 OpenTelemetry SDK，再打印这些 span，它们挂在示例自己创建的 span 之下。",
+          "@ecospec/ck-orm/otel 提供的 otelTracing() 为每个请求记录一个 span。示例先用内存导出器启动 OpenTelemetry SDK，再打印这些 span，它们挂在示例自己创建的 span 之下。",
         notes: "使用会话临时表。",
       },
     },

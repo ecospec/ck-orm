@@ -91,7 +91,7 @@ const clientCapturingHeaders = (plugin: ReturnType<typeof otelTracing>, seen: He
     },
   });
 
-describe("ck-orm/otel", function describeOtelPlugin() {
+describe("@ecospec/ck-orm/otel", function describeOtelPlugin() {
   afterEach(function resetPropagator() {
     propagation.disable();
   });

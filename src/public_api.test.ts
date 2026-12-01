@@ -1,5 +1,5 @@
 import { describe, expect, it } from "bun:test";
-import type * as RootApi from "ck-orm";
+import type * as RootApi from "@ecospec/ck-orm";
 import * as publicApi from "./index";
 import { compileSql } from "./sql";
 

@@ -8,8 +8,8 @@
  * The data is synthetic. The session temporary tables stand in for the tables
  * ClickPipes manages.
  */
-import type { ClickHouseORMClient } from "ck-orm";
-import { ck, ckTable, ckType, clickhouseClient, fn } from "ck-orm";
+import type { ClickHouseORMClient } from "@ecospec/ck-orm";
+import { ck, ckTable, ckType, clickhouseClient, fn } from "@ecospec/ck-orm";
 
 // ClickPipes (PeerDB) writes Postgres CDC rows: an update is a new row with a higher
 // _peerdb_version, and a delete is a new row with a higher version and

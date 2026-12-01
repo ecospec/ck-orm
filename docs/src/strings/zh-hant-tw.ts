@@ -122,7 +122,7 @@ export default {
       "otel-tracing": {
         title: "OpenTelemetry 追蹤",
         summary:
-          "ck-orm/otel 的 otelTracing() 會為每個請求記錄一個 span。範例用記憶體內的匯出器啟動 OpenTelemetry SDK，再印出這些 span；它們的父 span 是範例自己開啟的 span。",
+          "@ecospec/ck-orm/otel 的 otelTracing() 會為每個請求記錄一個 span。範例用記憶體內的匯出器啟動 OpenTelemetry SDK，再印出這些 span；它們的父 span 是範例自己開啟的 span。",
         notes: "使用工作階段暫存資料表。",
       },
     },

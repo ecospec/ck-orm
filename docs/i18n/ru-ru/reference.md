@@ -1,33 +1,33 @@
 ## Установка
-<!-- src:e86aaf8a -->
+<!-- src:32b233a3 -->
 
 ```bash [bun]
-bun add ck-orm
+bun add @ecospec/ck-orm
 ```
 
 ```bash [npm]
-npm install ck-orm
+npm install @ecospec/ck-orm
 ```
 
 ```bash [pnpm]
-pnpm add ck-orm
+pnpm add @ecospec/ck-orm
 ```
 
 ```bash [yarn]
-yarn add ck-orm
+yarn add @ecospec/ck-orm
 ```
 
-У ck-orm нет обязательных зависимостей. Трассировка OpenTelemetry вынесена в отдельную точку входа `ck-orm/otel`, а `@opentelemetry/api` — необязательная peer-зависимость, которую использует только она. Основная точка входа `ck-orm` никогда не импортирует OpenTelemetry, поэтому, если трассировка не нужна, приложение, браузерный бандл или edge-воркер не устанавливают и не включают в сборку ничего из OpenTelemetry. Чтобы трассировать запросы, выполните настройку из раздела [Плагин OpenTelemetry](#opentelemetry-plugin).
+У ck-orm нет обязательных зависимостей. Трассировка OpenTelemetry вынесена в отдельную точку входа `@ecospec/ck-orm/otel`, а `@opentelemetry/api` — необязательная peer-зависимость, которую использует только она. Основная точка входа `ck-orm` никогда не импортирует OpenTelemetry, поэтому, если трассировка не нужна, приложение, браузерный бандл или edge-воркер не устанавливают и не включают в сборку ничего из OpenTelemetry. Чтобы трассировать запросы, выполните настройку из раздела [Плагин OpenTelemetry](#opentelemetry-plugin).
 
 ## Быстрый старт
-<!-- src:847057c0 -->
+<!-- src:31118861 -->
 
 Ниже всё построено на одной таблице — так проще увидеть основной сценарий.
 
 ### 1. Определите схему
 
 ```ts
-import { ckTable, ckType } from "ck-orm";
+import { ckTable, ckType } from "@ecospec/ck-orm";
 
 export const probeTelemetry = ckTable(
   "probe_telemetry",
@@ -58,7 +58,7 @@ export const probeTelemetry = ckTable(
 ### 2. Создайте клиент
 
 ```ts
-import { clickhouseClient } from "ck-orm";
+import { clickhouseClient } from "@ecospec/ck-orm";
 
 export const db = clickhouseClient({
   host: "http://127.0.0.1:8123",
@@ -75,7 +75,7 @@ export const db = clickhouseClient({
 ### 3. Запросите данные
 
 ```ts
-import { ck, fn } from "ck-orm";
+import { ck, fn } from "@ecospec/ck-orm";
 import { db } from "./db";
 import { probeTelemetry } from "./schema";
 
@@ -101,11 +101,11 @@ const rows = await query;
 
 ### 4. Наблюдайте за запросами
 
-`plugins` подключаются к каждому запросу, который ck-orm отправляет в ClickHouse. `otelTracing()` из `ck-orm/otel` превращает каждый запрос в спан OpenTelemetry, как только запущен SDK. Настройка описана в разделе [Плагин OpenTelemetry](#opentelemetry-plugin), а о собственных хуках рассказывает раздел [Написание плагинов](#writing-plugins).
+`plugins` подключаются к каждому запросу, который ck-orm отправляет в ClickHouse. `otelTracing()` из `@ecospec/ck-orm/otel` превращает каждый запрос в спан OpenTelemetry, как только запущен SDK. Настройка описана в разделе [Плагин OpenTelemetry](#opentelemetry-plugin), а о собственных хуках рассказывает раздел [Написание плагинов](#writing-plugins).
 
 ```ts
-import { clickhouseClient } from "ck-orm";
-import { otelTracing } from "ck-orm/otel";
+import { clickhouseClient } from "@ecospec/ck-orm";
+import { otelTracing } from "@ecospec/ck-orm/otel";
 
 export const db = clickhouseClient({
   host: "http://127.0.0.1:8123",
@@ -120,7 +120,7 @@ export const db = clickhouseClient({
 На [странице примеров](https://ck-orm.lyz.cloud/examples/) показаны запускаемые запросы и точный SQL, который каждый из них отправляет в ClickHouse. Каждый пример — отдельный проект в [`examples/`](../examples) со своим тестом. Запускаемые проверки ClickHouse находятся в [`e2e/`](../e2e), в том числе похожие на продакшен схемы сценариев в [`e2e/scenarios.ts`](../e2e/scenarios.ts).
 
 ## Как устроено
-<!-- src:a6fa96d2 -->
+<!-- src:7cd2e3b0 -->
 
 При работе с `ck-orm` учитывайте следующие границы:
 
@@ -132,14 +132,14 @@ export const db = clickhouseClient({
 - Подключение к базе данных задаётся в `clickhouseClient(...)`.
 - Запросы билдера используйте по умолчанию; для выражений, специфичных для ClickHouse, доступен сырой SQL.
 - `runInSession()` — вспомогательная функция для сессий ClickHouse, а не транзакция.
-- `plugins` наблюдают за каждым запросом, который отправляет ck-orm; трассировка включается по желанию через плагин `ck-orm/otel`, который не входит в основную точку входа
+- `plugins` наблюдают за каждым запросом, который отправляет ck-orm; трассировка включается по желанию через плагин `@ecospec/ck-orm/otel`, который не входит в основную точку входа
 - `leftJoin()` и `asofLeftJoin()` по умолчанию используют семантику NULL в стиле SQL.
 - Крупные или потенциально опасные числовые результаты декодируются осторожно, а не неявно приводятся к другому типу.
 
 `ck-orm` предназначен для типизированной работы с ClickHouse: определения таблиц, составления запросов, вспомогательных функций записи и сессий, а также наблюдаемости. `createTable()`, `createMaterializedView()` и `dropTable()` выполняют по одному оператору DDL; миграции схемы (сравнение схем, `ALTER`, версионирование) остаются в инструментах миграции, которые использует приложение.
 
 ## DSL для схем
-<!-- src:5149bff0 -->
+<!-- src:6f723d59 -->
 
 ### `ckTable()`
 
@@ -148,7 +148,7 @@ export const db = clickhouseClient({
 Во всех примерах этого раздела используется такой импорт:
 
 ```ts
-import { ckTable, ckType, ckSql } from "ck-orm";
+import { ckTable, ckType, ckSql } from "@ecospec/ck-orm";
 ```
 
 ```ts
@@ -262,7 +262,7 @@ const ingestVersion: TelemetryInsert["ingestVersion"] = "1";
 - `InferInsertSchema<TSchema>`
 
 ```ts
-import type { InferInsertModel, InferSelectModel, InferSelectSchema } from "ck-orm";
+import type { InferInsertModel, InferSelectModel, InferSelectSchema } from "@ecospec/ck-orm";
 
 type TelemetryRow = InferSelectModel<typeof probeTelemetry>;
 type TelemetryInsert = InferInsertModel<typeof probeTelemetry>;
@@ -281,7 +281,7 @@ type TelemetryRows = InferSelectSchema<typeof telemetryTables>;
 У каждого билдера столбца есть метод `$type<T>()`, который можно вызывать в цепочке. Он переопределяет тип столбца в TypeScript и не меняет поведение во время выполнения. Используйте его, если выведенный тип слишком широкий для вашей предметной области:
 
 ```ts
-import { ckTable, ckType } from "ck-orm";
+import { ckTable, ckType } from "@ecospec/ck-orm";
 
 type UserId = number & { readonly __brand: "UserId" };
 
@@ -417,7 +417,7 @@ await db.insert(users).values({ id: 1, profile: { avatarUrl: "https://…" } });
 Самый простой вариант устроен так же, как остальные фабрики столбцов `ck-orm`:
 
 ```ts
-import { ckTable, ckType } from "ck-orm";
+import { ckTable, ckType } from "@ecospec/ck-orm";
 
 const auditLogs = ckTable("audit_logs", {
   id: ckType.uint64(),
@@ -523,7 +523,7 @@ ckType.json("payload", { typeHints: { user_id: ckType.uint64() } })
 > приводимым столбцом.
 
 ```ts
-import { gt } from "ck-orm";
+import { gt } from "@ecospec/ck-orm";
 
 const recentVip = await db
   .select({
@@ -578,7 +578,7 @@ await db.select({ a: col.path("a") }).from(validated).execute();
 объявленный в `T`, используйте пространство имён `fn.*`:
 
 ```ts
-import { fn } from "ck-orm";
+import { fn } from "@ecospec/ck-orm";
 
 const userPath = userInput as string;
 await db.select({
@@ -656,7 +656,7 @@ await db.insert(auditLogs).values({ id: "1" }); // payload filled by CH DEFAULT
 несколько раз.
 
 ```ts
-import { fn, ck, ckAlias } from "ck-orm";
+import { fn, ck, ckAlias } from "@ecospec/ck-orm";
 
 const telemetry = ckAlias(probeTelemetry, "telemetry");
 ```
@@ -840,7 +840,7 @@ ckType.qbit("embedding", ckType.float32(), { dimensions: 8 });
 `INSERT`; явная передача таких столбцов отклоняется.
 
 ## Конфигурация клиента
-<!-- src:d9be8df3 -->
+<!-- src:9040a026 -->
 
 Создайте клиент с помощью `clickhouseClient()`:
 
@@ -917,7 +917,7 @@ const db = clickhouseClient({
 | `session_max_concurrent_requests` | Максимум одновременно выполняющихся запросов для одного `session_id` в этом клиенте (по умолчанию `1`) |
 | `compression.response` | Со значением `false` по умолчанию потоковые запросы отправляют `enable_http_compression = 0`, поэтому строки приходят по мере появления в ClickHouse. Непотоковые запросы сохраняют настройку сервера по умолчанию (начиная с ClickHouse 26.3 сервер сжимает ответ, если клиент это поддерживает). Значение `true` сжимает каждый ответ, из-за чего поток с редкими данными может задержаться до заполнения блока сжатия |
 | `logger` / `logLevel` | Интеграция с логгером |
-| `plugins` | Плагины жизненного цикла запроса, например `otelTracing()` из `ck-orm/otel` |
+| `plugins` | Плагины жизненного цикла запроса, например `otelTracing()` из `@ecospec/ck-orm/otel` |
 
 Параметры времени жизни сессии намеренно задаются для каждого запроса. Передавайте `session_timeout` отдельному запросу или `runInSession(...)`. Используйте `session_check`, когда продолжаете существующую `session_id`, а не когда создаёте новую сессию с нуля.
 `session_max_concurrent_requests` работает иначе: это ограничение на уровне клиента, которое ограничивает число одновременно выполняющихся запросов к одной `session_id`.
@@ -933,7 +933,7 @@ const db = clickhouseClient({
 Официальные ключи настроек поддерживают автодополнение TypeScript, а произвольные ключи можно использовать в новых версиях ClickHouse и в настройках конкретного развёртывания:
 
 ```ts
-import { clickhouseClient, type ClickHouseSettings } from "ck-orm";
+import { clickhouseClient, type ClickHouseSettings } from "@ecospec/ck-orm";
 
 const labSettings: ClickHouseSettings = {
   allow_experimental_correlated_subqueries: 1,
@@ -963,7 +963,7 @@ ck-orm принудительно задаёт на каждом запросе 
 - в структурированном режиме используйте `username` и `password`
 - если учётные данные не переданы, по умолчанию используется `default` с пустым паролем
 ## Построитель запросов
-<!-- src:fc28245d -->
+<!-- src:91d1eda3 -->
 
 Ниже `db`, `probeTelemetry` и упомянутые вспомогательные функции уже импортированы из `ck-orm`.
 
@@ -994,7 +994,7 @@ const rows = await db.select().from(probeTelemetry).limit(10);
 ### `from()`, `innerJoin()`, `leftJoin()`
 
 ```ts
-import { ckAlias, ck } from "ck-orm";
+import { ckAlias, ck } from "@ecospec/ck-orm";
 
 const telemetry = ckAlias(probeTelemetry, "telemetry");
 const matchedTelemetry = ckAlias(probeTelemetry, "matched_telemetry");
@@ -1017,7 +1017,7 @@ const rows = await db
 `asofJoin()` и `asofLeftJoin()` формируют ClickHouse `ASOF JOIN` и `LEFT ASOF JOIN`. Для каждой левой строки они присоединяют одну правую строку с ближайшим значением, а не все подходящие строки. Условие через `ck.and(...)` сочетает одно или несколько условий равенства и ровно одно сравнение `ck.gt`, `ck.gte`, `ck.lt` или `ck.lte` между левым и правым столбцом:
 
 ```ts
-import { ck, ckTable, ckType } from "ck-orm";
+import { ck, ckTable, ckType } from "@ecospec/ck-orm";
 
 const trades = ckTable("trades", {
   tradeId: ckType.uint32("trade_id"),
@@ -1091,7 +1091,7 @@ const rows = await db
 `.where(...predicates)` принимает любое число предикатов и объединяет их через `AND`. Предикаты `undefined` пропускаются, поэтому можно передавать условия по одному или собирать группы предикатов с помощью `ck.and(...)` и `ck.or(...)`.
 
 ```ts
-import { ck } from "ck-orm";
+import { ck } from "@ecospec/ck-orm";
 
 const query = db
   .select({
@@ -1111,7 +1111,7 @@ const query = db
 `ck.and(...)` пропускает `undefined`, поэтому динамические фильтры удобно собирать на месте:
 
 ```ts
-import { ck } from "ck-orm";
+import { ck } from "@ecospec/ck-orm";
 
 const query = db
   .select({
@@ -1161,7 +1161,7 @@ ck.or(
 Если во время выполнения нужно собрать большой фильтр, используйте `Predicate[]` и `.where(...predicates)` с переменным числом аргументов:
 
 ```ts
-import { ck, type Predicate } from "ck-orm";
+import { ck, type Predicate } from "@ecospec/ck-orm";
 
 const predicates: Predicate[] = [];
 
@@ -1197,7 +1197,7 @@ const query = db
 Пример поиска по буквальному тексту:
 
 ```ts
-import { ck } from "ck-orm";
+import { ck } from "@ecospec/ck-orm";
 
 const rows = await db
   .select({
@@ -1210,7 +1210,7 @@ const rows = await db
 Пример поиска по шаблону:
 
 ```ts
-import { ck } from "ck-orm";
+import { ck } from "@ecospec/ck-orm";
 
 const rows = await db
   .select({
@@ -1223,7 +1223,7 @@ const rows = await db
 ### `groupBy()`, `having()`, `orderBy()`, `limit()`, `offset()`
 
 ```ts
-import { ck, fn } from "ck-orm";
+import { ck, fn } from "@ecospec/ck-orm";
 
 const totalSignalStrength = fn.sum(probeTelemetry.signalStrength).as(
   "total_signal_strength",
@@ -1269,7 +1269,7 @@ const query = db.select().from(probeTelemetry).final();
 Используйте конструкцию ClickHouse `LIMIT ... BY ...`:
 
 ```ts
-import { ck } from "ck-orm";
+import { ck } from "@ecospec/ck-orm";
 
 const query = db
   .select({
@@ -1430,7 +1430,7 @@ await db
 Для CTE используйте `$with()` и `with()`:
 
 ```ts
-import { ck, fn } from "ck-orm";
+import { ck, fn } from "@ecospec/ck-orm";
 
 const rankedProbes = db.$with("ranked_probes").as(
   db
@@ -1460,7 +1460,7 @@ const rows = await db
 Используйте `db.count(source, ...predicates)` как вспомогательную функцию подсчёта в стиле Drizzle. Она использует ту же семантику предикатов, что и `.where(...predicates)`: несколько предикатов объединяются через `AND`, а предикаты, переданные как `undefined`, пропускаются. При этом `undefined` на уровне значения внутри таких вспомогательных функций, как `ck.eq(...)`, по-прежнему выбрасывает ошибку.
 
 ```ts
-import { ck } from "ck-orm";
+import { ck } from "@ecospec/ck-orm";
 
 const total = await db.count(
   probeTelemetry,
@@ -1634,14 +1634,14 @@ await db.insertJsonEachRow("tmp_scope", [
 У `insertJsonEachRow("table_name", rows)` с обычным именем таблицы нет типов столбцов, поэтому `Date` отправляется в ISO 8601 с `Z`, а ck-orm задаёт `date_time_input_format = best_effort` для этого запроса. То же относится к ключам строки таблицы со схемой, которых нет в этой схеме: ck-orm передаёт значения по этим ключам без изменений, поэтому для `Date` в таком поле нужно передать `clickhouse_settings: { date_time_input_format: "best_effort" }` в этом вызове. В ClickHouse 25.8 парсер `best_effort` неправильно разбирает моменты времени до 1970 года с долями секунды и отклоняет строки `Time` вроде `12:34:56`; столбцы с типами из схемы позволяют избежать обеих проблем.
 
 ## Сырой SQL
-<!-- src:f47b381e -->
+<!-- src:9de9d035 -->
 
 У `ck-orm` есть собственный API для SQL-шаблонов. Используйте его, если так проще написать нужный SQL, чем собирать его билдером.
 
 ### `` ckSql`...` ``
 
 ```ts
-import { ckSql, fn } from "ck-orm";
+import { ckSql, fn } from "@ecospec/ck-orm";
 
 const rows = await db.execute(ckSql`
   select
@@ -1656,7 +1656,7 @@ const rows = await db.execute(ckSql`
 ### `ckSql.join()` и `ckSql.identifier()`
 
 ```ts
-import { ckSql } from "ck-orm";
+import { ckSql } from "@ecospec/ck-orm";
 
 const fields = ckSql.join(
   [ckSql.identifier("probe_id"), ckSql.identifier("signal_strength")],
@@ -1671,7 +1671,7 @@ const rows = await db.execute(
 ### Сырой SQL с `query_params`
 
 ```ts
-import { ckSql } from "ck-orm";
+import { ckSql } from "@ecospec/ck-orm";
 
 const rows = await db.execute(
   ckSql`select probe_id, signal_strength from probe_telemetry where probe_id = {probe_id:String} limit {limit:Int64}`,
@@ -1712,7 +1712,7 @@ const rows = await db.execute(
 Используйте `ck.expr()`, чтобы превратить фрагмент SQL в повторно используемый `Selection`:
 
 ```ts
-import { ck, ckSql } from "ck-orm";
+import { ck, ckSql } from "@ecospec/ck-orm";
 
 const query = db.select({
   constantOne: ck.expr(ckSql`1`).as("constant_one"),
@@ -1751,7 +1751,7 @@ for await (const row of db.stream(ckSql`select 1`, {
 ### Точность Decimal в выражениях
 
 ```ts
-import { ckSql, ckTable, ckType, fn } from "ck-orm";
+import { ckSql, ckTable, ckType, fn } from "@ecospec/ck-orm";
 
 const measurementLog = ckTable("measurement_log", {
   value: ckType.decimal({ precision: 18, scale: 5 }),
@@ -1780,12 +1780,12 @@ db.insert(measurementLog).values({ value: new Decimal("1.23") as never }); // �
 ```
 
 ## Оконные выражения
-<!-- src:6d0b3f76 -->
+<!-- src:41a3fe6a -->
 
 Оберните выражение функции `fn.*` вызовом `fn.over(...)`. В необязательной спецификации для `partitionBy` можно передавать только выборки билдера, а для `orderBy` — обычные значения `ck.asc(...)` / `ck.desc(...)`:
 
 ```ts
-import { ck, ckTable, ckType, fn } from "ck-orm";
+import { ck, ckTable, ckType, fn } from "@ecospec/ck-orm";
 
 const events = ckTable("events", {
   id: ckType.int32(),
@@ -1818,7 +1818,7 @@ const rows = await db
 По умолчанию `fn.rowNumber()` возвращает небезопасный `Selection<number>` через `toFloat64`. Вызовите `.toSafe()` перед `fn.over(...)`, чтобы получить точную `Selection<string>`, или `.toMixed()`, чтобы сохранить нативную форму передачи `UInt64` (`Selection<number | string>`). `.toUnsafe()` явно выбирает режим по умолчанию. Билдер намеренно не проверяет, помещается ли число в безопасный диапазон JavaScript: преобразование ClickHouse через `toFloat64` может округлять значения больше `Number.MAX_SAFE_INTEGER`. `.toSafe()` сохраняет точную десятичную строку, а `.toMixed()` — нативную форму результата драйвера. Decimal-агрегаты сохраняют обычный строковый декодировщик и компилируются как `CAST(sum(...) OVER (...) AS Decimal(...))`, поэтому `OVER` остаётся внутри агрегата, а не снаружи приведения. `fn.over` намеренно не принимает отдельный столбец или фрагмент сырого SQL. Эта часть API поддерживает только `PARTITION BY` и `ORDER BY`; для рамок, именованных окон и других конструкций, специфичных для ClickHouse, используйте `ckSql`.
 
 ## Функции и табличные функции
-<!-- src:1e16409b -->
+<!-- src:c07edda6 -->
 
 ### `fn`
 
@@ -1928,7 +1928,7 @@ ClickHouse; замена поддерживает `\0`–`\9`, а некорре
 тот же тип элемента массива:
 
 ```ts
-import { ckTable, ckType, fn } from "ck-orm";
+import { ckTable, ckType, fn } from "@ecospec/ck-orm";
 
 const historyOrder = ckTable("history_order", {
   closedAt: ckType.dateTime64({ precision: 3 }),
@@ -2066,7 +2066,7 @@ ClickHouse, удобные для условий WHERE.
 `probeTelemetry` также есть столбцы `metadata: JSON` и `tags: Array(String)`.
 
 ```ts
-import { ckType, ck, fn } from "ck-orm";
+import { ckType, ck, fn } from "@ecospec/ck-orm";
 
 const alertCodes = fn.jsonExtract(
   probeTelemetry.metadata,
@@ -2114,7 +2114,7 @@ const secondSampleId = fn.jsonExtract(
 `.mapWith(...)`, если запросу нужен более конкретный тип элемента после декодирования.
 
 ```ts
-import { ck, ckSql, fn, type Predicate, type Selection } from "ck-orm";
+import { ck, ckSql, fn, type Predicate, type Selection } from "@ecospec/ck-orm";
 
 const buildRangePredicate = (params: {
   timeColumn: Selection<Date>;
@@ -2148,7 +2148,7 @@ const buildRangePredicate = (params: {
 элементов двух массивов по позициям:
 
 ```ts
-import { ck, fn } from "ck-orm";
+import { ck, fn } from "@ecospec/ck-orm";
 
 const sampleIds = ["900001", "900002"];
 const probeIds = ["probe_alpha", "probe_beta"];
@@ -2235,7 +2235,7 @@ const right = ck.inArray(
 поэтому их можно комбинировать в проекциях, фильтрах, группировках и соединениях:
 
 ```ts
-import { ck, fn } from "ck-orm";
+import { ck, fn } from "@ecospec/ck-orm";
 
 const query = db
   .select({
@@ -2260,7 +2260,7 @@ const query = db
 режимов одинаковые, поэтому выбор режима связан с теми же компромиссами:
 
 ```ts
-import { ck, fn } from "ck-orm";
+import { ck, fn } from "@ecospec/ck-orm";
 
 const summary = db
   .select({
@@ -2298,7 +2298,7 @@ const summary = db
 ### `fn.table`
 
 ```ts
-import { fn } from "ck-orm";
+import { fn } from "@ecospec/ck-orm";
 
 const numbers = fn.table.call("numbers", 10).as("n");
 
@@ -2310,7 +2310,7 @@ const query = db
 ```
 
 ## Таблицы и материализованные представления
-<!-- src:03694c38 -->
+<!-- src:2125fd7f -->
 
 `createTable()`, `createMaterializedView()` и `dropTable()` отправляют по одному оператору DDL, построенному из объектов схемы. Они не сравнивают схемы, не выполняют `ALTER` и не записывают версии; миграции существующих таблиц оставляйте в инструменте миграций. Методы доступны и на клиенте, и в сессии. Созданные ими таблицы и представления постоянны, и `runInSession()` их не удаляет.
 
@@ -2319,7 +2319,7 @@ const query = db
 `createTable(table, options?)` отправляет оператор `CREATE TABLE`, собранный из определения `ckTable(...)`: столбцы с метаданными DDL, затем `ENGINE`, `PARTITION BY`, `PRIMARY KEY`, `ORDER BY`, `SAMPLE BY`, `TTL`, `SETTINGS` и `COMMENT`.
 
 ```ts
-import { ckTable, ckType } from "ck-orm";
+import { ckTable, ckType } from "@ecospec/ck-orm";
 
 const usageEvents = ckTable(
   "usage_events",
@@ -2348,7 +2348,7 @@ await db.createTable(usageEvents);
 `createMaterializedView(name, { to, as, mode? })` создаёт материализованное представление, которое срабатывает при вставке и пишет в существующую таблицу `to`. `as` — построитель выборки с теми же правилами, что у `insert(to).fromSelect(...)`: он должен спроецировать каждый обязательный столбец `to`, а неизвестные ключи и несовпадение типов — ошибки TypeScript.
 
 ```ts
-import { ckTable, ckType, fn } from "ck-orm";
+import { ckTable, ckType, fn } from "@ecospec/ck-orm";
 
 const usageMinutes = ckTable(
   "usage_minutes",
@@ -2405,7 +2405,7 @@ await db.dropTable(usageMinutes, { ifExists: true, sync: true });
 - таблица-псевдоним из `ckAlias(...)` отклоняется, и `ON CLUSTER` не формируется; в кластере используйте инструмент миграций или `ckSql` с `command()`
 
 ## Сессии и временные таблицы
-<!-- src:8f031227 -->
+<!-- src:76d4d39e -->
 
 ClickHouse не поддерживает традиционные транзакции. Для аналитических задач с
 ограниченным охватом и сценариев с большими наборами фильтров часто подходят
@@ -2421,7 +2421,7 @@ ClickHouse не поддерживает традиционные транзак
 ### `runInSession()`
 
 ```ts
-import { ckTable, ckType, ckSql } from "ck-orm";
+import { ckTable, ckType, ckSql } from "@ecospec/ck-orm";
 
 const tmpScope = ckTable("tmp_scope", {
   probe_id: ckType.string(),
@@ -2521,7 +2521,7 @@ await db.runInSession(async (session) => {
 - увеличивайте `session_max_concurrent_requests` только если намеренно снимаете локальное ограничение числа одновременных запросов и готовы к `SESSION_IS_LOCKED`
 
 ## Методы выполнения
-<!-- src:2eb8221a -->
+<!-- src:a5098c88 -->
 
 Помимо билдера, клиент предоставляет низкоуровневые методы выполнения.
 
@@ -2630,7 +2630,7 @@ await db.runInSession(
 В большинстве приложений используйте билдер напрямую. Используйте `executeCompiled()` и `iteratorCompiled()`, если интегрируете другой слой, который уже создаёт `CompiledQuery`.
 
 ```ts
-import { ck, type CompiledQuery } from "ck-orm";
+import { ck, type CompiledQuery } from "@ecospec/ck-orm";
 
 const oneQuery = {
   kind: "compiled-query",
@@ -2662,17 +2662,17 @@ await db.replicasStatus();
 ```
 
 ## Наблюдаемость
-<!-- src:45091b93 -->
+<!-- src:36507038 -->
 
 В `ck-orm` есть два слоя наблюдаемости:
 
 - `logger` и `logLevel` для встроенного логирования
-- `plugins` для хуков жизненного цикла запроса; трассировка OpenTelemetry поставляется как плагин `ck-orm/otel`
+- `plugins` для хуков жизненного цикла запроса; трассировка OpenTelemetry поставляется как плагин `@ecospec/ck-orm/otel`
 
 ### Логгер
 
 ```ts
-import type { ClickHouseORMLogger } from "ck-orm";
+import type { ClickHouseORMLogger } from "@ecospec/ck-orm";
 
 const logger: ClickHouseORMLogger = {
   trace(message, fields) {
@@ -2701,7 +2701,7 @@ const db = clickhouseClient({
 
 ### Плагин OpenTelemetry
 
-`otelTracing()` из `ck-orm/otel` записывает один клиентский спан на каждый запрос, который ck-orm отправляет в ClickHouse. Плагин лежит в отдельной точке входа: основная точка входа `ck-orm` никогда не импортирует OpenTelemetry, поэтому приложения, браузерные бандлы и edge-воркеры, которым трассировка не нужна, не несут из-за неё накладных расходов. `@opentelemetry/api` — необязательная peer-зависимость, которую импортирует только `ck-orm/otel`.
+`otelTracing()` из `@ecospec/ck-orm/otel` записывает один клиентский спан на каждый запрос, который ck-orm отправляет в ClickHouse. Плагин лежит в отдельной точке входа: основная точка входа `ck-orm` никогда не импортирует OpenTelemetry, поэтому приложения, браузерные бандлы и edge-воркеры, которым трассировка не нужна, не несут из-за неё накладных расходов. `@opentelemetry/api` — необязательная peer-зависимость, которую импортирует только `@ecospec/ck-orm/otel`.
 
 #### Настройка
 
@@ -2745,8 +2745,8 @@ sdk.start();
 Затем добавьте плагин в клиент:
 
 ```ts
-import { clickhouseClient } from "ck-orm";
-import { otelTracing } from "ck-orm/otel";
+import { clickhouseClient } from "@ecospec/ck-orm";
+import { otelTracing } from "@ecospec/ck-orm/otel";
 
 const db = clickhouseClient({
   databaseUrl: "http://127.0.0.1:8123/telemetry_lab",
@@ -2804,7 +2804,7 @@ ClickHouse записывает эти спаны в `system.opentelemetry_span_
 Плагин — это объект с полем `name` и не более чем тремя хуками:
 
 ```ts
-import { clickhouseClient, type ClickHouseORMPlugin } from "ck-orm";
+import { clickhouseClient, type ClickHouseORMPlugin } from "@ecospec/ck-orm";
 
 const slowQueries = (thresholdMs: number): ClickHouseORMPlugin => ({
   name: "slow-queries",
@@ -2852,13 +2852,13 @@ const requestSource: ClickHouseORMPlugin = {
 - `ClickHouseORMQueryResultEvent`
 - `ClickHouseORMQueryErrorEvent`
 - `ClickHouseORMQueryStatistics`
-- `ClickHouseORMTracingOptions` (из `ck-orm/otel`)
+- `ClickHouseORMTracingOptions` (из `@ecospec/ck-orm/otel`)
 - `ClickHouseORMLogLevel`
 
 Встроенные поля событий включают `databaseName`, `serverAddress`, `serverPort`, `requestTimeoutMs`, `statementHash`, `querySummary`, `queryId`, `sessionId` и `tableName`, когда ck-orm может определить единственную таблицу, не угадывая её по сырому SQL. JSON-запросы, выполняемые целиком, также содержат статистику ответа ClickHouse, если сервер её возвращает: `serverElapsedMs`, `readRows`, `readBytes`, `resultRows` и `rowsBeforeLimitAtLeast`.
 
 ## Модель ошибок
-<!-- src:b4b93db0 -->
+<!-- src:83d6a8eb -->
 
 Публичные типы ошибок (экспортируются только как типы):
 
@@ -2894,7 +2894,7 @@ const requestSource: ClickHouseORMPlugin = {
 Полный контекст ошибки записывайте в логи на сервере, а вызывающему коду возвращайте короткую публичную ошибку:
 
 ```ts
-import { isClickHouseORMError, isDecodeError } from "ck-orm";
+import { isClickHouseORMError, isDecodeError } from "@ecospec/ck-orm";
 
 const toPublicQueryError = (error: unknown) => {
   if (isDecodeError(error)) {

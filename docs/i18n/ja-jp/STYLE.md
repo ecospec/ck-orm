@@ -18,7 +18,7 @@
 
 | English source sentence | BAD. officialese / translationese | Good. colloquial developer Japanese |
 |---|---|---|
-| The main `ck-orm` entry never imports OpenTelemetry, so an application, browser bundle or edge worker that does not trace installs and bundles none of it. | **BAD.** メインの`ck-orm`エントリーポイントはOpenTelemetryを決してインポートしないものであるため、トレーシングを行わないアプリケーション、ブラウザー向けバンドル、またはエッジワーカーにおいては、そのいずれもインストールおよびバンドルされることはありません。 | メインの`ck-orm`エントリーポイントはOpenTelemetryをインポートしません。そのため、トレーシングを使わないアプリケーション、ブラウザー向けバンドル、エッジワーカーには、OpenTelemetryがインストールもバンドルもされません。 |
+| The main `@ecospec/ck-orm` entry never imports OpenTelemetry, so an application, browser bundle or edge worker that does not trace installs and bundles none of it. | **BAD.** メインの`ck-orm`エントリーポイントはOpenTelemetryを決してインポートしないものであるため、トレーシングを行わないアプリケーション、ブラウザー向けバンドル、またはエッジワーカーにおいては、そのいずれもインストールおよびバンドルされることはありません。 | メインの`ck-orm`エントリーポイントはOpenTelemetryをインポートしません。そのため、トレーシングを使わないアプリケーション、ブラウザー向けバンドル、エッジワーカーには、OpenTelemetryがインストールもバンドルもされません。 |
 | The examples below use a single table so the main flow stays easy to follow. | **BAD.** 以下の例は、主要なフローを容易に追跡することができるように、単一のテーブルを使用するものとなります。 | 以下の例では、流れを追いやすくするため、1つのテーブルだけを使います。 |
 | Builder queries are thenable, so `await query` executes the query directly. | **BAD.** ビルダークエリはthenableであるため、`await query`によりクエリを直接実行することができます。 | ビルダーのクエリはthenableなので、`await query`だけでそのまま実行できます。 |
 | Avoid forwarding those details directly to untrusted clients. | **BAD.** これらの詳細を信頼されていないクライアントに直接転送することは回避してください。 | その詳細を、信頼できないクライアントへそのまま返さないでください。 |
@@ -372,13 +372,13 @@
 - データベース接続は`clickhouseClient(...)`に設定します。
 - ビルダーのクエリを基本の経路として使い、ClickHouse固有の式には生SQLも使えます。
 - `runInSession()`はClickHouseのセッションヘルパーであり、トランザクションではありません。
-- `plugins`は、ck-ormが送るすべてのリクエストを観測します。トレーシングは任意で追加する`ck-orm/otel`プラグインで、メインのエントリーポイントには含まれません。
+- `plugins`は、ck-ormが送るすべてのリクエストを観測します。トレーシングは任意で追加する`@ecospec/ck-orm/otel`プラグインで、メインのエントリーポイントには含まれません。
 - `leftJoin()`はデフォルトでSQLと同じNULLの扱いを使います。
 - 桁数が大きい、または精度を失うおそれのある数値結果は、暗黙に変換せず、精度を保ってデコードします。
 
 #### インストール
 
-ck-ormに必須の依存関係はありません。OpenTelemetryトレーシングは`ck-orm/otel`という別のエントリーポイントで提供され、`@opentelemetry/api`は、そのエントリーポイントでのみ使う省略可能なピア依存関係です。メインの`ck-orm`エントリーポイントはOpenTelemetryをインポートしません。そのため、トレーシングを使わないアプリケーション、ブラウザー向けバンドル、エッジワーカーには、OpenTelemetryがインストールもバンドルもされません。クエリをトレースするには、[OpenTelemetryプラグイン](#opentelemetry-plugin)のセットアップに従ってください。
+ck-ormに必須の依存関係はありません。OpenTelemetryトレーシングは`@ecospec/ck-orm/otel`という別のエントリーポイントで提供され、`@opentelemetry/api`は、そのエントリーポイントでのみ使う省略可能なピア依存関係です。メインの`ck-orm`エントリーポイントはOpenTelemetryをインポートしません。そのため、トレーシングを使わないアプリケーション、ブラウザー向けバンドル、エッジワーカーには、OpenTelemetryがインストールもバンドルもされません。クエリをトレースするには、[OpenTelemetryプラグイン](#opentelemetry-plugin)のセットアップに従ってください。
 
 ### 9. 参照した資料
 

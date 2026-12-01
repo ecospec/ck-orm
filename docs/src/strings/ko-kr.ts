@@ -125,7 +125,7 @@ export default {
       "otel-tracing": {
         title: "OpenTelemetry 트레이싱",
         summary:
-          "ck-orm/otel의 otelTracing()은 요청마다 스팬을 하나씩 기록합니다. 이 예제는 인메모리 익스포터로 OpenTelemetry SDK를 시작한 뒤, 예제가 직접 연 스팬 아래에 중첩된 스팬을 출력합니다.",
+          "@ecospec/ck-orm/otel의 otelTracing()은 요청마다 스팬을 하나씩 기록합니다. 이 예제는 인메모리 익스포터로 OpenTelemetry SDK를 시작한 뒤, 예제가 직접 연 스팬 아래에 중첩된 스팬을 출력합니다.",
         notes: "세션 임시 테이블을 사용합니다.",
       },
     },

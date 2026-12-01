@@ -5,8 +5,8 @@
  * https://plausible.io/blog/april-2020-recap
  * Uses uniqExact instead of historical uniq so visitor counts here are exact.
  */
-import type { ClickHouseORMClient } from "ck-orm";
-import { ck, ckTable, ckType, clickhouseClient, fn } from "ck-orm";
+import type { ClickHouseORMClient } from "@ecospec/ck-orm";
+import { ck, ckTable, ckType, clickhouseClient, fn } from "@ecospec/ck-orm";
 
 const events = ckTable("website_events", {
   siteId: ckType.string("site_id"),

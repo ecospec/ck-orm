@@ -275,13 +275,13 @@ Ten en cuenta estos límites al usar `ck-orm`:
 - La conexión con la base de datos está en `clickhouseClient(...)`.
 - Las consultas del constructor son la vía predeterminada; puedes usar SQL sin formato para expresiones específicas de ClickHouse.
 - `runInSession()` es una función auxiliar de sesión de ClickHouse, no una transacción.
-- Los `plugins` observan cada solicitud que envía ck-orm; el trazado es el plugin `ck-orm/otel`, que se activa de forma explícita y queda fuera del punto de entrada principal.
+- Los `plugins` observan cada solicitud que envía ck-orm; el trazado es el plugin `@ecospec/ck-orm/otel`, que se activa de forma explícita y queda fuera del punto de entrada principal.
 - `leftJoin()` usa la semántica SQL de NULL de forma predeterminada.
 - Los resultados numéricos grandes o de alto riesgo se decodifican con cautela, en vez de convertirse silenciosamente.
 
 #### Instalación
 
-ck-orm no tiene dependencias obligatorias. El trazado de OpenTelemetry es un punto de entrada aparte, `ck-orm/otel`, y `@opentelemetry/api` es una peer dependency opcional que solo usa ese punto de entrada. El punto de entrada principal `ck-orm` nunca importa OpenTelemetry, así que una aplicación, un bundle de navegador o un worker de edge que no usa el trazado no instala ni empaqueta nada de OpenTelemetry. Para trazar consultas, sigue la configuración del [plugin de OpenTelemetry](#opentelemetry-plugin).
+ck-orm no tiene dependencias obligatorias. El trazado de OpenTelemetry es un punto de entrada aparte, `@ecospec/ck-orm/otel`, y `@opentelemetry/api` es una peer dependency opcional que solo usa ese punto de entrada. El punto de entrada principal `ck-orm` nunca importa OpenTelemetry, así que una aplicación, un bundle de navegador o un worker de edge que no usa el trazado no instala ni empaqueta nada de OpenTelemetry. Para trazar consultas, sigue la configuración del [plugin de OpenTelemetry](#opentelemetry-plugin).
 
 ### 9. Sources consulted
 
